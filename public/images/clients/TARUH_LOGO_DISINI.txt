@@ -1,0 +1,5 @@
+Letakkan semua file logo klien Anda (.png, .jpg, .jpeg, .webp, atau .svg) di dalam folder ini:
+public/images/clients/
+
+Website CV Natusi akan otomatis membaca dan menampilkan seluruh gambar yang ada di folder ini ke dalam kotak Partner & Klien Kami (tanpa perlu edit kode lagi).
+Urutan tampil mengikuti urutan abjad nama file (misal: 01-mojoku.png, 02-pemkab.png, 03-rsud.png).
