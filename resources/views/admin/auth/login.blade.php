@@ -30,41 +30,51 @@
           Kelola seluruh konten website CV Natusi Solusindo, portofolio klien, dokumen legalitas, program Edukasi Magang & BootCamp, hingga pesan konsultasi.
         </p>
       </div>
-      <div class="mt-8 p-4 rounded-2xl bg-white/10 border border-white/15 text-xs space-y-1">
-        <p class="font-bold text-blue-200">Akun Demo Default (Seeder):</p>
-        <p>Email: <strong>arif@natusi.co.id</strong></p>
-        <p>Password: <strong>password123</strong></p>
+      <div class="mt-10 flex items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.08] p-4">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-cyan-100">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4.5 6v5.5c0 4.4 3.2 7.7 7.5 9.5 4.3-1.8 7.5-5.1 7.5-9.5V6L12 3Z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <div>
+          <p class="text-xs font-bold text-white">Ruang kerja administrator</p>
+          <p class="mt-1 text-[11px] leading-relaxed text-blue-100/75">Akses khusus untuk pengelola resmi CV Natusi Solusindo.</p>
+        </div>
       </div>
     </div>
 
-    <div class="md:col-span-7 p-8 sm:p-10">
+    <div class="md:col-span-7 p-7 sm:p-10">
       <h2 class="text-xl font-extrabold text-natusi-navy">Masuk Administrator</h2>
-      <p class="text-xs text-slate-500 mt-1">Gunakan akun resmi CV Natusi Solusindo.</p>
+      <p class="text-sm text-slate-500 mt-1">Masuk menggunakan akun resmi CV Natusi Solusindo.</p>
 
       @if($errors->any())
-        <div class="mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+        <div role="alert" class="mt-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
           {{ $errors->first() }}
         </div>
       @endif
 
-      <form action="{{ route('admin.login.submit') }}" method="POST" class="mt-6 space-y-4">
+      <form action="{{ route('admin.login.submit') }}" method="POST" class="mt-7 space-y-5">
         @csrf
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Email Perusahaan</label>
-          <input type="email" name="email" value="{{ old('email', 'arif@natusi.co.id') }}" required autofocus
-                 class="w-full px-4 py-3 rounded-xl bg-natusi-ice border border-slate-200 text-sm focus:bg-white focus:border-natusi-royal outline-none" />
+          <label for="login-email" class="mb-2 block text-xs font-bold text-slate-700">Email Perusahaan</label>
+          <input id="login-email" type="email" name="email" value="{{ old('email', 'arif@natusi.co.id') }}" placeholder="nama@perusahaan.co.id" autocomplete="username" required autofocus
+                 class="w-full rounded-xl border border-slate-200 bg-natusi-ice px-4 py-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-natusi-royal focus:bg-white focus:ring-4 focus:ring-blue-100" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
-          <input type="password" name="password" value="password123" required
-                 class="w-full px-4 py-3 rounded-xl bg-natusi-ice border border-slate-200 text-sm focus:bg-white focus:border-natusi-royal outline-none" />
+          <label for="login-password" class="mb-2 block text-xs font-bold text-slate-700">Kata Sandi</label>
+          <input id="login-password" type="password" name="password" value="password123" placeholder="Masukkan kata sandi" autocomplete="current-password" required
+                 class="w-full rounded-xl border border-slate-200 bg-natusi-ice px-4 py-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-natusi-royal focus:bg-white focus:ring-4 focus:ring-blue-100" />
         </div>
         <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
-          <input type="checkbox" name="remember" checked class="w-4 h-4 accent-natusi-royal rounded">
+          <input type="checkbox" name="remember" checked class="h-4 w-4 rounded accent-natusi-royal">
           Ingat sesi saya
         </label>
-        <button type="submit" class="w-full py-3 rounded-xl bg-natusi-royal hover:bg-natusi-royalDark text-white text-sm font-bold shadow-lg transition-all">
+        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-natusi-royal py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-natusi-royalDark focus:outline-none focus:ring-4 focus:ring-blue-200">
           Masuk ke Dashboard
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7"/>
+          </svg>
         </button>
       </form>
     </div>

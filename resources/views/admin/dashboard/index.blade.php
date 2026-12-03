@@ -5,27 +5,27 @@
 @php($adminEnglish = session('cms_lang', 'ID') === 'EN')
 <div class="space-y-6 animate-fade-in">
   <!-- Header Sambutan -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+  <div class="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
     <div>
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/70 text-natusi-royal text-[11px] font-bold mb-2">
         <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
         {{ $adminEnglish ? 'NATUSI WEBSITE PERFORMANCE OVERVIEW' : 'RINGKASAN PERFORMA WEBSITE NATUSI' }}
       </div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-natusi-navy tracking-tight">
+      <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight text-natusi-navy tracking-tight">
         {{ $adminEnglish ? 'Welcome, ' : 'Selamat Datang, ' }}{{ auth()->user()->name }}
       </h1>
-      <p class="text-sm text-slate-500 mt-1">
+      <p class="mt-1 max-w-3xl text-sm leading-6 text-slate-500">
         {{ $adminEnglish ? 'Track website traffic, IT consultation requests, internship and bootcamp applicants, and CV Natusi Solusindo content updates.' : 'Pantau trafik pengunjung, permintaan konsultasi IT, pendaftar Magang & BootCamp, serta pembaruan konten CV Natusi Solusindo.' }}
       </p>
     </div>
-    <div class="flex flex-wrap items-center gap-2.5">
+    <div class="flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
       <a href="{{ route('admin.home-about.index') }}"
-         class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-natusi-royal text-natusi-navy text-xs font-bold flex items-center gap-2 shadow-soft transition-all">
+         class="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-natusi-navy shadow-soft transition-all hover:border-natusi-royal">
         <i data-lucide="edit-3" class="w-4 h-4 text-natusi-royal"></i>
         {{ $adminEnglish ? 'Edit Home Content' : 'Edit Konten Beranda' }}
       </a>
       <a href="{{ route('admin.portfolio.index', ['add' => 1]) }}"
-         class="px-4 py-2.5 rounded-xl bg-natusi-royal hover:bg-natusi-royalDark text-white text-xs font-bold flex items-center gap-2 shadow-glow transition-all">
+         class="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-natusi-royal px-4 py-2.5 text-xs font-bold text-white shadow-glow transition-all hover:bg-natusi-royalDark">
         <i data-lucide="plus" class="w-4 h-4"></i>
         {{ $adminEnglish ? 'Add Portfolio' : 'Tambah Portofolio' }}
       </a>
@@ -126,7 +126,7 @@
           <i data-lucide="activity" class="w-4 h-4"></i>
         </span>
       </div>
-      <div class="space-y-4 flex-1 overflow-y-auto pr-1">
+      <div class="max-h-72 min-h-0 space-y-4 overflow-y-auto overscroll-contain pr-2">
         @if($activities->isEmpty())
           <div class="h-full min-h-32 flex flex-col items-center justify-center text-center border border-dashed border-slate-200 rounded-xl px-4 py-6">
             <i data-lucide="history" class="w-7 h-7 text-slate-300 mb-2"></i>

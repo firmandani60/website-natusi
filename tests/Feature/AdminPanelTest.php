@@ -30,6 +30,16 @@ class AdminPanelTest extends TestCase
         $response->assertRedirect('/admin/login');
     }
 
+    public function test_admin_login_page_hides_demo_note_but_preserves_login_access(): void
+    {
+        $this->get(route('admin.login'))
+            ->assertOk()
+            ->assertSee('name="email" value="arif@natusi.co.id"', false)
+            ->assertSee('name="password" value="password123"', false)
+            ->assertSee('Ruang kerja administrator')
+            ->assertDontSee('Akun Demo Default')
+    }
+
     public function test_authenticated_admin_can_access_dashboard(): void
     {
         $user = User::factory()->create(['role' => 'Super Admin']);
