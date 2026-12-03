@@ -5,16 +5,18 @@
 <div class="space-y-6 animate-fade-in">
   <form action="{{ route('admin.settings.update') }}" method="POST" class="space-y-6">
     @csrf @method('PUT')
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="sticky top-20 z-20 -mx-4 border-b border-slate-200/80 bg-natusi-ice/95 px-4 py-3 shadow-sm backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
       <div>
         <h1 class="text-2xl font-extrabold text-natusi-navy">Pengaturan Website</h1>
-        <p class="text-sm text-slate-500 mt-0.5">Konfigurasi identitas CV Natusi Solusindo, kontak footer, media sosial, bahasa, dan akun admin.</p>
+        <p class="mt-0.5 hidden text-sm text-slate-500 sm:block">Konfigurasi identitas CV Natusi Solusindo, kontak footer, media sosial, bahasa, dan akun admin.</p>
       </div>
       <button type="submit"
-              class="px-5 py-2.5 rounded-xl bg-natusi-royal hover:bg-natusi-royalDark text-white text-xs font-bold flex items-center gap-2 shadow-glow self-start sm:self-auto">
+              class="flex min-h-11 items-center gap-2 self-start whitespace-nowrap rounded-xl bg-natusi-royal px-5 py-2.5 text-xs font-bold text-white shadow-glow transition hover:bg-natusi-royalDark focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:self-auto">
         <i data-lucide="save" class="w-4 h-4"></i>
         Simpan Semua Pengaturan
       </button>
+      </div>
     </div>
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
@@ -52,6 +54,20 @@
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Kantor</label>
             <input name="address" type="text" value="{{ old('address', $settings['address'] ?? '') }}"
                    class="w-full px-3.5 py-2.5 rounded-xl bg-natusi-ice border border-slate-200 text-sm outline-none focus:bg-white focus:border-natusi-royal" />
+          </div>
+          <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+            <label for="google-maps-url" class="block text-xs font-bold text-slate-700">Link lokasi Google Maps</label>
+            <div class="relative mt-1.5">
+              <i data-lucide="map" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600"></i>
+              <input id="google-maps-url" name="google_maps_url" type="text" inputmode="url" autocomplete="url" maxlength="2048"
+                     value="{{ old('google_maps_url', $settings['google_maps_url'] ?? '') }}"
+                     placeholder="maps.app.goo.gl/tautan-lokasi"
+                     class="min-h-11 w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-50" />
+            </div>
+            <p class="mt-2 text-[11px] leading-relaxed text-slate-500">Tempel tautan asli dari Google Maps (Bagikan → Salin link). Awalan https:// akan dilengkapi otomatis jika tidak ada. Jangan tempel alamat teks atau kode iframe.</p>
+            @error('google_maps_url')
+              <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+            @enderror
           </div>
         </div>
 

@@ -12,6 +12,7 @@ class TeamMember extends Model
         'division',
         'initials',
         'email',
+        'image_path',
         'is_active',
         'sort_order',
     ];

@@ -8,8 +8,7 @@ use App\Models\ConsultationMessage;
 use App\Models\EduApplicant;
 use App\Models\EduStep;
 use App\Models\HomeAboutContent;
-use App\Models\JobVacancy;
-use App\Models\LegalDocument;
+use App\Models\HomeAboutOffering;
 use App\Models\MessageReply;
 use App\Models\Portfolio;
 use App\Models\Service;
@@ -72,7 +71,7 @@ class NatusiCmsSeeder extends Seeder
             'about_projects' => '85+ Proyek Tuntas',
             'about_clients' => '48+ Klien Aktif',
             'cta_banner_title' => 'Siap Digitalkan Bisnis Anda?',
-            'cta_banner_subtitle' => 'Diskusikan kebutuhan IT Anda bersama tim Natusi. Konsultasi pertama gratis dengan respons cepat dalam 15 menit.',
+            'cta_banner_subtitle' => 'Diskusikan kebutuhan IT Anda bersama tim Natusi melalui formulir kontak.',
         ]);
 
         HomeAboutContent::updateOrCreate(['lang' => 'EN'], [
@@ -90,6 +89,51 @@ class NatusiCmsSeeder extends Seeder
             'cta_banner_title' => 'Ready to Digitize Your Business?',
             'cta_banner_subtitle' => 'Discuss your IT roadmap with the Natusi team. First consultation is free with fast response within 15 minutes.',
         ]);
+
+        $defaultAboutOfferings = [
+            [
+                'icon' => 'web',
+                'title_id' => 'Web Development',
+                'title_en' => 'Web Development',
+                'desc_id' => 'Kembangkan bisnis Anda secara tepat dengan konten yang sesuai dengan profil perusahaan Anda.',
+                'desc_en' => 'Grow your business effectively with web content tailored to your company profile.',
+            ],
+            [
+                'icon' => 'mobile',
+                'title_id' => 'Mobile Apps',
+                'title_en' => 'Mobile Apps',
+                'desc_id' => 'Jangkau pelanggan dengan layanan bisnis Anda langsung dari smartphone mereka.',
+                'desc_en' => 'Reach customers directly with your business services right from their smartphones.',
+            ],
+            [
+                'icon' => 'optimization',
+                'title_id' => 'Optimization',
+                'title_en' => 'Optimization',
+                'desc_id' => 'Optimalkan pemasaran produk Anda dengan teknologi dan pengalaman kami hingga jangkauan yang tidak terbayangkan oleh Anda.',
+                'desc_en' => 'Optimize your product marketing with our technology and expertise to reach wider audiences.',
+            ],
+            [
+                'icon' => 'hardware',
+                'title_id' => 'Hardware',
+                'title_en' => 'Hardware',
+                'desc_id' => 'Kami menyediakan layanan pengadaan hardware untuk kebutuhan bisnis Anda dengan harga yang kompetitif dengan dukungan rekanan kami.',
+                'desc_en' => 'We provide hardware procurement for your business needs at competitive prices backed by our trusted partners.',
+            ],
+        ];
+
+        foreach (['ID', 'EN'] as $lang) {
+            if (! HomeAboutOffering::where('lang', $lang)->exists()) {
+                foreach ($defaultAboutOfferings as $order => $offering) {
+                    HomeAboutOffering::create([
+                        'lang' => $lang,
+                        'sort_order' => $order,
+                        'icon' => $offering['icon'],
+                        'title' => $offering[$lang === 'ID' ? 'title_id' : 'title_en'],
+                        'description' => $offering[$lang === 'ID' ? 'desc_id' : 'desc_en'],
+                    ]);
+                }
+            }
+        }
 
         // 3. Layanan IT
         if (Service::count() === 0) {
@@ -227,62 +271,10 @@ class NatusiCmsSeeder extends Seeder
             }
         }
 
-        // 6. Dokumen Legalitas
-        if (LegalDocument::count() === 0) {
-            $docs = [
-                [
-                    'title' => 'Akta Pendirian',
-                    'authority' => 'Notaris RI',
-                    'number' => 'No. 18 Tanggal 12 Maret 2021',
-                    'detail' => 'No. 18 Tanggal 12 Maret 2021 Notaris Rekso, S.H., M.Kn.',
-                    'issued_date' => '12 Maret 2021',
-                    'file_size' => '2.4 MB • PDF',
-                    'is_verified' => true,
-                    'is_public' => true,
-                    'stamp_color' => 'blue',
-                ],
-                [
-                    'title' => 'SK Kemenkumham',
-                    'authority' => 'Kemenkumham',
-                    'number' => 'AHU-0021948.AH.01.14.Tahun 2021',
-                    'detail' => 'Surat Keterangan Terdaftar Sistem Administrasi Badan Usaha Kemenkumham RI.',
-                    'issued_date' => '19 Maret 2021',
-                    'file_size' => '1.8 MB • PDF',
-                    'is_verified' => true,
-                    'is_public' => true,
-                    'stamp_color' => 'indigo',
-                ],
-                [
-                    'title' => 'Nomor Induk Berusaha (NIB)',
-                    'authority' => 'BKPM / OSS',
-                    'number' => 'NIB: 0220108920193',
-                    'detail' => 'NIB: 0220108920193 (OSS Berbasis Risiko) — KBLI Aktivitas Pemrograman & Perdagangan Komputer.',
-                    'issued_date' => '24 Maret 2021',
-                    'file_size' => '1.5 MB • PDF',
-                    'is_verified' => true,
-                    'is_public' => true,
-                    'stamp_color' => 'emerald',
-                ],
-            ];
-            foreach ($docs as $doc) {
-                LegalDocument::create($doc);
-            }
-        }
+        // 6. Dokumen legalitas hanya ditambahkan admin bersama file aslinya.
 
         // 7. Edukasi (Pelamar & 4 Tahap Kurikulum)
-        if (EduApplicant::count() === 0) {
-            $applicants = [
-                ['name' => 'Dimas Pratama', 'origin' => 'Politeknik Negeri Jakarta', 'program' => 'BootCamp Fullstack', 'batch' => 'Batch 14', 'applied_date_label' => '21 Nov 2026', 'portfolio_url' => 'github.com/dimasprt', 'status' => 'Baru'],
-                ['name' => 'Siti Aisyah Putri', 'origin' => 'Universitas Brawijaya', 'program' => 'Magang UI/UX Design', 'batch' => 'Periode Q4', 'applied_date_label' => '20 Nov 2026', 'portfolio_url' => 'behance.net/sitiais', 'status' => 'Wawancara'],
-                ['name' => 'Raka Mahendra', 'origin' => 'SMK Telkom Malang', 'program' => 'Magang Programmer', 'batch' => 'Periode Q4', 'applied_date_label' => '19 Nov 2026', 'portfolio_url' => 'github.com/rakamhd', 'status' => 'Diterima'],
-                ['name' => 'Nadia Kusuma', 'origin' => 'Institut Teknologi Sepuluh Nopember', 'program' => 'BootCamp Fullstack', 'batch' => 'Batch 14', 'applied_date_label' => '18 Nov 2026', 'portfolio_url' => 'nadiakusuma.dev', 'status' => 'Diterima'],
-                ['name' => 'Hendra Wijaya', 'origin' => 'Universitas Gunadarma', 'program' => 'Magang Jaringan & Cloud', 'batch' => 'Periode Q4', 'applied_date_label' => '16 Nov 2026', 'portfolio_url' => 'linkedin.com/in/hendrawj', 'status' => 'Wawancara'],
-                ['name' => 'Bagas Saputra', 'origin' => 'Umum / Career Switcher', 'program' => 'BootCamp Fullstack', 'batch' => 'Batch 14', 'applied_date_label' => '14 Nov 2026', 'portfolio_url' => 'github.com/bagasdev', 'status' => 'Ditolak'],
-            ];
-            foreach ($applicants as $ap) {
-                EduApplicant::create($ap);
-            }
-        }
+        // Pendaftar hanya dimasukkan melalui formulir edukasi atau panel admin.
 
         if (EduStep::count() === 0) {
             $steps = [
@@ -297,80 +289,11 @@ class NatusiCmsSeeder extends Seeder
         }
 
         // 8. Karier & Lowongan
-        if (JobVacancy::count() === 0) {
-            $jobs = [
-                ['title' => 'Fullstack Developer', 'department' => 'Engineering', 'type' => 'Full-time', 'location' => 'Hybrid • Jakarta / Remote', 'applicants_count' => 24, 'deadline' => '15 Des 2026', 'is_open' => true],
-                ['title' => 'UI/UX Designer', 'department' => 'Desain Produk', 'type' => 'Full-time', 'location' => 'Onsite • Kantor Pusat', 'applicants_count' => 18, 'deadline' => '10 Des 2026', 'is_open' => true],
-                ['title' => 'Network Engineer', 'department' => 'Infrastruktur', 'type' => 'Full-time', 'location' => 'Onsite & Lapangan', 'applicants_count' => 11, 'deadline' => '20 Des 2026', 'is_open' => true],
-                ['title' => 'IT Support Intern', 'department' => 'Konsultasi & Dukungan', 'type' => 'Magang (6 Bulan)', 'location' => 'Onsite • Kantor Pusat', 'applicants_count' => 39, 'deadline' => '05 Des 2026', 'is_open' => true],
-            ];
-            foreach ($jobs as $job) {
-                JobVacancy::create($job);
-            }
-        }
+        // Lowongan hanya ditambahkan admin berdasarkan kebutuhan rekrutmen aktual.
 
         // 9. Pesan & Konsultasi
-        if (ConsultationMessage::count() === 0) {
-            ConsultationMessage::create([
-                'sender' => 'Hendro Susanto',
-                'company' => 'PT Karya Mandiri Sejahtera',
-                'email' => 'hendro@karyamandiri.co.id',
-                'phone' => '+62 812-8890-4412',
-                'service' => 'Sistem ERP & Aplikasi Custom',
-                'source' => 'CTA "Siap Digitalkan Bisnis Anda?"',
-                'status' => 'Belum Dibaca',
-                'subject' => 'Permintaan Demo & Penawaran Sistem ERP Manufaktur',
-                'body' => "Halo Tim Natusi,\n\nKami sedang mencari partner Software House untuk membangun sistem ERP terintegrasi yang menghubungkan bagian produksi, gudang bahan baku, dan finance di 3 cabang kami. Apakah bisa dijadwalkan sesi konsultasi gratis minggu ini? Mohon informasi estimasi pengerjaan dan dokumen legalitas perusahaan untuk keperluan vendor registration.",
-            ]);
-
-            $msg2 = ConsultationMessage::create([
-                'sender' => 'dr. Melisa Anggraini',
-                'company' => 'RS Harapan Medika',
-                'email' => 'melisa.it@rsharapanmedika.id',
-                'phone' => '+62 811-9023-7781',
-                'service' => 'Infrastruktur & Jaringan',
-                'source' => 'Halaman Hubungi Kami',
-                'status' => 'Diproses',
-                'subject' => 'Penawaran Upgrade Server, Firewall & CCTV Gedung Baru',
-                'body' => "Selamat pagi CV Natusi Solusindo,\n\nKami berencana meresmikan gedung rawat inap baru bulan Februari mendatang dan membutuhkan pengadaan server lokal, penarikan jaringan LAN/Wi-Fi, serta pemasangan 32 titik CCTV. Kami lihat Natusi juga menangani pengadaan hardware bergaransi resmi. Bisa kirimkan company profile beserta jadwal survei lokasi?",
-            ]);
-            MessageReply::create([
-                'consultation_message_id' => $msg2->id,
-                'replied_by' => 'Arif Rahkman Hadi',
-                'channel' => 'WhatsApp',
-                'body' => 'Selamat pagi dr. Melisa, terima kasih telah menghubungi Natusi. Tim Infrastruktur kami siap melakukan survei lokasi hari Selasa pukul 10.00 WIB.',
-            ]);
-
-            ConsultationMessage::create([
-                'sender' => 'Bambang Priyono',
-                'company' => 'Koperasi Agro Makmur',
-                'email' => 'bambang@agromakmur.org',
-                'phone' => '+62 857-3310-9920',
-                'service' => 'Pengembangan Software',
-                'source' => 'CTA "Siap Digitalkan Bisnis Anda?"',
-                'status' => 'Belum Dibaca',
-                'subject' => 'Pembuatan Aplikasi Mobile Pencatatan Setoran Anggota',
-                'body' => 'Selamat sore tim Natusi, kami tertarik dengan portofolio Agro Gemilang yang ada di website Anda. Kami ingin membuat aplikasi Android sederhana untuk petugas lapangan mencatat hasil panen anggota koperasi agar langsung masuk ke laporan keuangan pusat.',
-            ]);
-
-            $msg4 = ConsultationMessage::create([
-                'sender' => 'Clarissa Tan',
-                'company' => 'Sekolah Global Cendekia',
-                'email' => 'clarissa@globalcendekia.sch.id',
-                'phone' => '+62 813-4411-6022',
-                'service' => 'Konsultasi & Dukungan',
-                'source' => 'Halaman Hubungi Kami',
-                'status' => 'Selesai',
-                'subject' => 'Kontrak Maintenance Tahunan Website & Server Sekolah',
-                'body' => 'Terima kasih atas proposal maintenance yang sudah dikirimkan kemarin. Pihak yayasan sudah menyetujui paket SLA 99.96% dan siap menandatangani MoU minggu depan.',
-            ]);
-            MessageReply::create([
-                'consultation_message_id' => $msg4->id,
-                'replied_by' => 'Rina Marlina',
-                'channel' => 'Email',
-                'body' => 'Baik Bu Clarissa, draf MoU resmi beserta lampiran legalitas CV Natusi Solusindo sudah kami kirimkan melalui email.',
-            ]);
-        }
+        // Pesan konsultasi sengaja tidak diisi data contoh.
+        // Data muncul ketika pengunjung mengirim formulir kontak.
 
         // 10. Site Settings
         $defaultSettings = [
@@ -394,42 +317,7 @@ class NatusiCmsSeeder extends Seeder
         }
 
         // 11. Activity Logs & Notifications
-        if (ActivityLog::count() === 0) {
-            ActivityLog::create(['user_name' => 'Arif Rahkman Hadi', 'action' => 'Memperbarui dokumen SK Kemenkumham di Arsip Terverifikasi', 'badge' => 'Legalitas']);
-            ActivityLog::create(['user_name' => 'Adi Kusma', 'action' => 'Menambahkan proyek portofolio "Agro Gemilang Supply Chain"', 'badge' => 'Portofolio']);
-            ActivityLog::create(['user_name' => 'Rina Marlina', 'action' => 'Mengubah status 2 pendaftar Magang ke tahap Wawancara', 'badge' => 'Edukasi']);
-            ActivityLog::create(['user_name' => 'Budi Santoso', 'action' => 'Mengaktifkan layanan "Keamanan Siber" pada kategori Infrastruktur', 'badge' => 'Layanan IT']);
-        }
-
-        if (AdminNotification::count() === 0) {
-            AdminNotification::create([
-                'type' => 'message',
-                'title' => 'Permintaan Konsultasi ERP Baru',
-                'description' => 'PT Karya Mandiri Sejahtera mengirim pesan dari CTA "Siap Digitalkan Bisnis Anda?"',
-                'target_route' => 'admin.messages.index',
-                'is_unread' => true,
-            ]);
-            AdminNotification::create([
-                'type' => 'education',
-                'title' => 'Pendaftar BootCamp Baru',
-                'description' => 'Dimas Pratama (Politeknik Negeri Jakarta) mendaftar BootCamp Fullstack.',
-                'target_route' => 'admin.education.index',
-                'is_unread' => true,
-            ]);
-            AdminNotification::create([
-                'type' => 'message',
-                'title' => 'Pertanyaan Pengadaan Server & CCTV',
-                'description' => 'RS Harapan Medika meminta penawaran infrastruktur jaringan.',
-                'target_route' => 'admin.messages.index',
-                'is_unread' => true,
-            ]);
-            AdminNotification::create([
-                'type' => 'system',
-                'title' => 'Verifikasi NIB Tersinkronisasi',
-                'description' => 'Dokumen legalitas NIB OSS Berbasis Risiko aktif di halaman publik.',
-                'target_route' => 'admin.legal.index',
-                'is_unread' => false,
-            ]);
-        }
+        // Aktivitas dan notifikasi dibuat dari tindakan admin nyata,
+        // bukan dari data seeder contoh.
     }
 }

@@ -1,8 +1,12 @@
+@php
+    $homeLink = request()->routeIs('home') ? '' : route('home');
+@endphp
 <header
     x-data="{
         open: false,
         langMenu: false,
         activeSection: 'beranda',
+        homeLink: @js($homeLink),
         menus: [
             { id: 'beranda', labelId: 'Beranda', labelEn: 'Home' },
             { id: 'tentang', labelId: 'Tentang Kami', labelEn: 'About Us' },
@@ -12,6 +16,7 @@
             { id: 'legalitas', labelId: 'Legalitas', labelEn: 'Legality' },
             { id: 'klien', labelId: 'Klien', labelEn: 'Clients' },
             { id: 'edukasi', labelId: 'Edukasi', labelEn: 'Education' },
+            { id: 'karier', labelId: 'Karier', labelEn: 'Careers' },
             { id: 'kontak', labelId: 'Hubungi Kami', labelEn: 'Contact Us' }
         ],
         init() {
@@ -34,11 +39,15 @@
     <div class="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14">
         <div class="flex items-center justify-between h-[72px]">
             {{-- Logo Natusi (Gradien Diagonal Merah ke Biru sesuai Desain) --}}
-            <a href="#beranda" @click="activeSection = 'beranda'" class="flex items-center shrink-0 select-none">
-                <span
-                    class="font-extrabold text-[30px] leading-none tracking-[-0.03em] lowercase"
-                    style="background: linear-gradient(142deg, #D92E3A 0%, #D92E3A 48%, #1686B8 51%, #188CC0 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"
-                >natusi</span>
+            <a href="{{ $homeLink }}#beranda" @click="activeSection = 'beranda'" class="flex items-center shrink-0 select-none">
+                @if(!empty($homeId?->logo_path))
+                    <img src="{{ asset('storage/' . $homeId->logo_path) }}" alt="Logo Natusi" class="max-h-10 max-w-40 object-contain">
+                @else
+                    <span
+                        class="font-extrabold text-[30px] leading-none tracking-[-0.03em] lowercase"
+                        style="background: linear-gradient(142deg, #D92E3A 0%, #D92E3A 48%, #1686B8 51%, #188CC0 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"
+                    >natusi</span>
+                @endif
             </a>
 
             {{-- Navigasi Desktop + Divider + Language Switcher --}}
@@ -46,7 +55,7 @@
                 <nav class="flex items-center gap-6 xl:gap-7 text-[14px] font-normal tracking-[0.005em]">
                     <template x-for="item in menus" :key="item.id">
                         <a
-                            :href="'#' + item.id"
+                            :href="homeLink + '#' + item.id"
                             @click="activeSection = item.id"
                             :class="activeSection === item.id ? 'text-white' : 'text-[#C8D4E4] hover:text-white'"
                             class="py-1 transition-colors duration-150 whitespace-nowrap"
@@ -64,7 +73,7 @@
                         type="button"
                         @click="langMenu = !langMenu"
                         class="flex items-center gap-2 text-white hover:text-white/90 text-[13px] font-medium py-1.5 transition"
-                        aria-label="Pilih Bahasa"
+                        :aria-label="lang === 'EN' ? 'Choose language' : 'Pilih bahasa'"
                     >
                         <svg class="w-[20px] h-[20px] text-white" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                             <circle cx="12" cy="12" r="9" />
@@ -93,7 +102,7 @@
                     >
                         <button
                             type="button"
-                            @click="lang = 'ID'; langMenu = false"
+                            @click="setLanguage('ID'); langMenu = false"
                             class="w-full px-3.5 py-2 flex items-center justify-between hover:bg-white/10 transition"
                             :class="lang === 'ID' ? 'text-white font-semibold bg-white/5' : ''"
                         >
@@ -104,7 +113,7 @@
                         </button>
                         <button
                             type="button"
-                            @click="lang = 'EN'; langMenu = false"
+                            @click="setLanguage('EN'); langMenu = false"
                             class="w-full px-3.5 py-2 flex items-center justify-between hover:bg-white/10 transition"
                             :class="lang === 'EN' ? 'text-white font-semibold bg-white/5' : ''"
                         >
@@ -134,7 +143,7 @@
         <template x-for="item in menus" :key="item.id">
             <a
                 @click="open = false; activeSection = item.id"
-                :href="'#' + item.id"
+                :href="homeLink + '#' + item.id"
                 :class="activeSection === item.id ? 'bg-white/10 text-white font-medium' : 'hover:bg-white/5 hover:text-white'"
                 class="block px-3 py-2.5 rounded-lg transition"
                 x-text="lang === 'ID' ? item.labelId : item.labelEn"
@@ -142,8 +151,8 @@
         </template>
 
         <div class="pt-3 mt-3 border-t border-white/10 flex items-center gap-2 px-3">
-            <button type="button" @click="lang = 'ID'" :class="lang === 'ID' ? 'bg-[#188CC0] text-white' : 'bg-white/10 text-slate-300'" class="px-3 py-1.5 rounded-lg text-xs font-semibold">ID Indonesia</button>
-            <button type="button" @click="lang = 'EN'" :class="lang === 'EN' ? 'bg-[#188CC0] text-white' : 'bg-white/10 text-slate-300'" class="px-3 py-1.5 rounded-lg text-xs font-semibold">EN English</button>
+            <button type="button" @click="setLanguage('ID')" :class="lang === 'ID' ? 'bg-[#188CC0] text-white' : 'bg-white/10 text-slate-300'" class="px-3 py-1.5 rounded-lg text-xs font-semibold">ID Indonesia</button>
+            <button type="button" @click="setLanguage('EN')" :class="lang === 'EN' ? 'bg-[#188CC0] text-white' : 'bg-white/10 text-slate-300'" class="px-3 py-1.5 rounded-lg text-xs font-semibold">EN English</button>
         </div>
     </div>
 </header>

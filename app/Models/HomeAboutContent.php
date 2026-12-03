@@ -13,6 +13,8 @@ class HomeAboutContent extends Model
         'hero_subtitle',
         'hero_cta_primary',
         'hero_cta_secondary',
+        'logo_path',
+        'hero_background_path',
         'about_badge',
         'about_title',
         'about_desc',

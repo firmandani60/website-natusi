@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class JobVacancy extends Model
 {
@@ -11,8 +12,8 @@ class JobVacancy extends Model
         'department',
         'type',
         'location',
-        'applicants_count',
         'deadline',
+        'deadline_date',
         'is_open',
     ];
 
@@ -20,6 +21,12 @@ class JobVacancy extends Model
     {
         return [
             'is_open' => 'boolean',
+            'deadline_date' => 'date',
         ];
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(JobApplication::class);
     }
 }

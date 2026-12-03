@@ -6,7 +6,7 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div>
       <h1 class="text-2xl font-extrabold text-natusi-navy">Manajemen Layanan IT</h1>
-      <p class="text-sm text-slate-500 mt-0.5">Kelola kartu layanan unggulan pada section "Kami Menghadirkan Inovasi untuk Memudahkan Operasional Bisnis Anda".</p>
+      <p class="text-sm text-slate-500 mt-0.5">Kelola kartu layanan yang ditampilkan sebagai grid responsif pada landing page.</p>
     </div>
     <button type="button" onclick="openServiceForm()"
             class="px-4 py-2.5 rounded-xl bg-natusi-royal hover:bg-natusi-royalDark text-white text-xs font-bold flex items-center gap-2 shadow-glow self-start sm:self-auto transition-all">
@@ -25,7 +25,7 @@
         <p class="text-xs text-blue-200/80 mt-0.5">Nonaktifkan toggle jika suatu kategori layanan sedang tidak menerima proyek baru.</p>
       </div>
     </div>
-    <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-blue-100">Urutan Grid: 4 Kolom Website</span>
+    <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-blue-100">Grid responsif · 1–3 kolom</span>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -109,6 +109,11 @@
                  class="w-full px-3.5 py-2.5 rounded-xl bg-natusi-ice border border-slate-200 text-sm focus:bg-white focus:border-natusi-royal outline-none" />
         </div>
         <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Layanan (English)</label>
+          <input id="svc-title-en" name="title_en" type="text" placeholder="e.g. Cloud & DevOps"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-natusi-ice border border-slate-200 text-sm focus:bg-white focus:border-natusi-royal outline-none" />
+        </div>
+        <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Label Kategori (Badge)</label>
           <input id="svc-cat" name="category" required type="text" placeholder="Mis. CLOUD"
                  class="w-full px-3.5 py-2.5 rounded-xl bg-natusi-ice border border-slate-200 text-sm uppercase focus:bg-white focus:border-natusi-royal outline-none" />
@@ -127,8 +132,18 @@
         <textarea id="svc-desc" name="description" required rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-natusi-ice border border-slate-200 text-sm focus:bg-white focus:border-natusi-royal outline-none"></textarea>
       </div>
       <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi Singkat (English)</label>
+        <textarea id="svc-desc-en" name="description_en" rows="2" placeholder="Short English description"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-natusi-ice border border-slate-200 text-sm focus:bg-white focus:border-natusi-royal outline-none"></textarea>
+      </div>
+      <div>
         <label class="block text-xs font-bold text-slate-700 mb-1.5">Daftar Sub-Layanan (pisahkan dengan koma)</label>
         <input id="svc-items" name="items_csv" required type="text" placeholder="Website, Aplikasi Mobile, Sistem ERP, Aplikasi Custom"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-natusi-ice border border-slate-200 text-sm focus:bg-white focus:border-natusi-royal outline-none" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1.5">Daftar Sub-Layanan (English, pisahkan dengan koma)</label>
+        <input id="svc-items-en" name="items_en_csv" type="text" placeholder="Website, Mobile App, ERP System, Custom Application"
                class="w-full px-3.5 py-2.5 rounded-xl bg-natusi-ice border border-slate-200 text-sm focus:bg-white focus:border-natusi-royal outline-none" />
       </div>
       <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
@@ -150,10 +165,13 @@
       document.getElementById('svc-modal-title').textContent = 'Edit Layanan IT';
       document.getElementById('svc-submit-btn').textContent = 'Simpan Perubahan';
       document.getElementById('svc-title').value = svc.title;
+      document.getElementById('svc-title-en').value = svc.title_en || '';
       document.getElementById('svc-cat').value = svc.category;
       document.getElementById('svc-icon').value = svc.icon;
       document.getElementById('svc-desc').value = svc.description;
+      document.getElementById('svc-desc-en').value = svc.description_en || '';
       document.getElementById('svc-items').value = (svc.items || []).join(', ');
+      document.getElementById('svc-items-en').value = (svc.items_en || []).join(', ');
     } else {
       form.action = `{{ route('admin.services.store') }}`;
       document.getElementById('svc-method').value = 'POST';

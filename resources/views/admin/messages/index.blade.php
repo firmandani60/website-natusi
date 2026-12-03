@@ -6,16 +6,121 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
       <h1 class="text-2xl font-extrabold text-natusi-navy">Pesan & Konsultasi</h1>
-      <p class="text-sm text-slate-500 mt-0.5">Kelola pesan masuk dari Hubungi Kami dan CTA "Siap Digitalkan Bisnis Anda?" (target respons &lt; 15 menit).</p>
+      <p class="text-sm text-slate-500 mt-0.5">{{ $tab === 'section' ? 'Atur konten section Hubungi Kami yang tampil di landing page.' : 'Pesan dari formulir Hubungi Kami di landing page, termasuk pertanyaan tentang lowongan. Pesan WhatsApp tidak masuk ke kotak ini.' }}</p>
     </div>
-    <div class="flex flex-wrap gap-1.5">
-      @foreach($filters as $f)
-        <a href="{{ route('admin.messages.index', ['status' => $f]) }}"
-           class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === $f ? 'bg-natusi-navy text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-blue-50' }}">
-          {{ $f }}
+    <div class="flex flex-wrap gap-2">
+      <a href="{{ route('admin.messages.index') }}"
+         class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ $tab === 'inbox' ? 'bg-natusi-navy text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-blue-50' }}">
+        Kotak Masuk
+      </a>
+      <a href="{{ route('admin.messages.index', ['tab' => 'section']) }}"
+         class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ $tab === 'section' ? 'bg-natusi-navy text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-blue-50' }}">
+        Atur Section Landing Page
+      </a>
+    </div>
+  </div>
+
+  @if($tab === 'section')
+    <form action="{{ route('admin.messages.section-content.update') }}" method="POST" class="space-y-5">
+      @csrf
+      @method('PUT')
+
+      @if($errors->any())
+        <div class="p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-sm">
+          <p class="font-bold mb-1">Periksa kembali isian berikut:</p>
+          <ul class="list-disc pl-5 space-y-0.5">
+            @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+          </ul>
+        </div>
+      @endif
+
+      @php
+        $sectionFieldGroups = [
+          'Konten utama' => [
+            'eyebrow' => 'Label kecil di atas judul',
+            'title' => 'Judul section',
+            'description' => 'Deskripsi section',
+            'primary_button' => 'Teks tombol formulir',
+            'whatsapp_button' => 'Teks tombol WhatsApp',
+            'message_notice' => 'Keterangan pencatatan pesan',
+            'commitment_notice' => 'Keterangan tambahan',
+          ],
+          'Ilustrasi di sisi kanan' => [
+            'visual_label' => 'Label ilustrasi',
+            'visual_value' => 'Teks utama ilustrasi',
+            'visual_status' => 'Status ilustrasi',
+            'visual_product' => 'Nama layanan/kartu',
+            'visual_value_prop' => 'Deskripsi layanan/kartu',
+            'visual_action_one' => 'Label aksi pertama',
+            'visual_action_two' => 'Label aksi kedua',
+            'visual_activity' => 'Label aktivitas',
+            'visual_metric' => 'Teks keterangan aktivitas',
+          ],
+        ];
+      @endphp
+
+      <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 text-xs text-blue-900">
+        Pilih satu bahasa untuk mengedit kontennya. Pengunjung akan melihat konten yang sesuai saat memilih bahasa di landing page. Pesan yang dikirim tetap masuk ke tab Kotak Masuk.
+      </div>
+
+      <div class="bg-white rounded-2xl border border-natusi-cardBorder shadow-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-natusi-navy">Konten {{ $contactLocale === 'ID' ? 'Bahasa Indonesia' : 'English' }}</h2>
+            <p class="text-xs text-slate-500 mt-1">Saat bahasa landing page diganti, konten untuk bahasa terpilih akan ditampilkan.</p>
+          </div>
+          <div class="inline-flex p-1 rounded-xl bg-natusi-ice border border-slate-200/80 self-start">
+            @foreach(['ID' => 'Indonesia', 'EN' => 'English'] as $locale => $localeLabel)
+              <a href="{{ route('admin.messages.index', ['tab' => 'section', 'lang' => $locale]) }}"
+                 class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all {{ $contactLocale === $locale ? 'bg-white text-natusi-royal shadow-xs' : 'text-slate-500 hover:text-natusi-navy' }}">
+                {{ $localeLabel }}
+              </a>
+            @endforeach
+          </div>
+        </div>
+        <div class="p-5 space-y-5">
+          <input type="hidden" name="locale" value="{{ $contactLocale }}">
+          @foreach($sectionFieldGroups as $groupTitle => $fields)
+            <section class="space-y-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wide text-natusi-royal">{{ $groupTitle }}</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @foreach($fields as $field => $label)
+                  <div class="{{ $field === 'description' ? 'md:col-span-2' : '' }}">
+                    <label for="contact-{{ strtolower($contactLocale) }}-{{ $field }}" class="block text-xs font-bold text-slate-700 mb-1.5">{{ $label }}</label>
+                    @if($field === 'description')
+                      <textarea id="contact-{{ strtolower($contactLocale) }}-{{ $field }}" name="contact_section[{{ $field }}]" rows="3" required maxlength="2000"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-natusi-ice border border-slate-200 text-sm outline-none focus:bg-white focus:border-natusi-royal">{{ old("contact_section.$field", $contactSection[$field]) }}</textarea>
+                    @else
+                      <input id="contact-{{ strtolower($contactLocale) }}-{{ $field }}" name="contact_section[{{ $field }}]" type="text" required maxlength="180"
+                             value="{{ old("contact_section.$field", $contactSection[$field]) }}"
+                             class="w-full px-3.5 py-2.5 rounded-xl bg-natusi-ice border border-slate-200 text-sm outline-none focus:bg-white focus:border-natusi-royal">
+                    @endif
+                  </div>
+                @endforeach
+              </div>
+            </section>
+          @endforeach
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <a href="{{ route('home') }}#kontak" target="_blank" rel="noopener"
+           class="text-xs font-bold text-natusi-royal hover:text-natusi-royalDark inline-flex items-center gap-1.5">
+          <i data-lucide="external-link" class="w-4 h-4"></i> Pratinjau section di landing page
         </a>
-      @endforeach
-    </div>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-natusi-royal hover:bg-natusi-royalDark text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-glow">
+          <i data-lucide="save" class="w-4 h-4"></i> Simpan Konten Section
+        </button>
+      </div>
+    </form>
+  @else
+  <div class="flex flex-wrap gap-1.5">
+    @foreach($filters as $f)
+      <a href="{{ route('admin.messages.index', ['status' => $f]) }}"
+         class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === $f ? 'bg-natusi-navy text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-blue-50' }}">
+        {{ $f }}
+      </a>
+    @endforeach
   </div>
 
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -137,5 +242,6 @@
       @endif
     </div>
   </div>
+  @endif
 </div>
 @endsection

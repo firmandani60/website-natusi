@@ -23,20 +23,27 @@ class ServiceController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
+            'title_en' => ['nullable', 'string', 'max:150'],
             'category' => ['required', 'string', 'max:50'],
             'icon' => ['required', 'string', 'max:50'],
             'description' => ['required', 'string'],
+            'description_en' => ['nullable', 'string', 'max:5000'],
             'items_csv' => ['required', 'string'],
+            'items_en_csv' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $items = array_values(array_filter(array_map('trim', explode(',', $data['items_csv']))));
+        $itemsEn = array_values(array_filter(array_map('trim', explode(',', $data['items_en_csv'] ?? ''))));
 
         $service = Service::create([
             'title' => $data['title'],
+            'title_en' => $data['title_en'] ?? null,
             'category' => strtoupper($data['category']),
             'icon' => $data['icon'],
             'description' => $data['description'],
+            'description_en' => $data['description_en'] ?? null,
             'items' => $items,
+            'items_en' => $itemsEn,
             'is_active' => true,
             'sort_order' => Service::max('sort_order') + 1,
         ]);
@@ -50,20 +57,27 @@ class ServiceController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
+            'title_en' => ['nullable', 'string', 'max:150'],
             'category' => ['required', 'string', 'max:50'],
             'icon' => ['required', 'string', 'max:50'],
             'description' => ['required', 'string'],
+            'description_en' => ['nullable', 'string', 'max:5000'],
             'items_csv' => ['required', 'string'],
+            'items_en_csv' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $items = array_values(array_filter(array_map('trim', explode(',', $data['items_csv']))));
+        $itemsEn = array_values(array_filter(array_map('trim', explode(',', $data['items_en_csv'] ?? ''))));
 
         $service->update([
             'title' => $data['title'],
+            'title_en' => $data['title_en'] ?? null,
             'category' => strtoupper($data['category']),
             'icon' => $data['icon'],
             'description' => $data['description'],
+            'description_en' => $data['description_en'] ?? null,
             'items' => $items,
+            'items_en' => $itemsEn,
         ]);
 
         ActivityLog::record("Memperbarui layanan \"{$service->title}\"", 'Layanan IT');

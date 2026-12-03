@@ -65,24 +65,32 @@
   @php
     $navGroups = [
       'UTAMA' => [
-        ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'layout-dashboard', 'badge' => 0],
+      ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'label_en' => 'Dashboard', 'icon' => 'layout-dashboard', 'badge' => 0],
       ],
       'MANAJEMEN KONTEN' => [
-        ['route' => 'admin.home-about.index', 'label' => 'Beranda & Tentang Kami', 'icon' => 'home', 'badge' => 0],
-        ['route' => 'admin.services.index', 'label' => 'Layanan IT', 'icon' => 'layers', 'badge' => 0],
-        ['route' => 'admin.portfolio.index', 'label' => 'Portofolio & Klien', 'icon' => 'briefcase', 'badge' => 0],
-        ['route' => 'admin.team.index', 'label' => 'Tim & Struktur', 'icon' => 'users', 'badge' => 0],
-        ['route' => 'admin.legal.index', 'label' => 'Dokumen Legalitas', 'icon' => 'shield-check', 'badge' => 0],
+      ['route' => 'admin.home-about.index', 'label' => 'Beranda & Tentang Kami', 'label_en' => 'Home & About Us', 'icon' => 'home', 'badge' => 0],
+      ['route' => 'admin.services.index', 'label' => 'Layanan IT', 'label_en' => 'IT Services', 'icon' => 'layers', 'badge' => 0],
+      ['route' => 'admin.portfolio.index', 'label' => 'Portofolio & Klien', 'label_en' => 'Portfolio & Clients', 'icon' => 'briefcase', 'badge' => 0],
+      ['route' => 'admin.partners.index', 'label' => 'Partner', 'label_en' => 'Partners', 'icon' => 'handshake', 'badge' => 0],
+      ['route' => 'admin.team.index', 'label' => 'Tim & Struktur', 'label_en' => 'Team & Organization', 'icon' => 'users', 'badge' => 0],
+      ['route' => 'admin.legal.index', 'label' => 'Dokumen Legalitas', 'label_en' => 'Legal Documents', 'icon' => 'shield-check', 'badge' => 0],
       ],
       'PROGRAM & REKRUTMEN' => [
-        ['route' => 'admin.education.index', 'label' => 'Edukasi (Magang & BootCamp)', 'icon' => 'graduation-cap', 'badge' => $newEduCount ?? 0],
-        ['route' => 'admin.careers.index', 'label' => 'Karier & Lowongan', 'icon' => 'user-plus', 'badge' => 0],
+      ['route' => 'admin.education.index', 'label' => 'Edukasi (Magang & BootCamp)', 'label_en' => 'Education (Internships & Bootcamp)', 'icon' => 'graduation-cap', 'badge' => $newEduCount ?? 0],
+      ['route' => 'admin.careers.index', 'label' => 'Karier & Lowongan', 'label_en' => 'Careers & Jobs', 'icon' => 'user-plus', 'badge' => 0],
       ],
       'KOMUNIKASI & SISTEM' => [
-        ['route' => 'admin.messages.index', 'label' => 'Pesan & Konsultasi', 'icon' => 'message-square-text', 'badge' => $unreadMsgCount ?? 0],
-        ['route' => 'admin.settings.index', 'label' => 'Pengaturan Website', 'icon' => 'settings', 'badge' => 0],
+      ['route' => 'admin.messages.index', 'label' => 'Pesan & Konsultasi', 'label_en' => 'Messages & Consultations', 'icon' => 'message-square-text', 'badge' => $unreadMsgCount ?? 0],
+      ['route' => 'admin.settings.index', 'label' => 'Pengaturan Website', 'label_en' => 'Website Settings', 'icon' => 'settings', 'badge' => 0],
       ],
     ];
+    $navGroupLabelsEn = [
+      'UTAMA' => 'MAIN',
+      'MANAJEMEN KONTEN' => 'CONTENT MANAGEMENT',
+      'PROGRAM & REKRUTMEN' => 'PROGRAMS & RECRUITMENT',
+      'KOMUNIKASI & SISTEM' => 'COMMUNICATION & SYSTEM',
+    ];
+    $isEnglishAdmin = ($cmsLang ?? 'ID') === 'EN';
     $unreadNotifCount = ($notifications ?? collect())->where('is_unread', true)->count();
     $currentUser = auth()->user();
   @endphp
@@ -133,7 +141,7 @@
       <nav class="flex-1 overflow-y-auto sidebar-scroll px-3.5 py-5 space-y-1">
         @foreach($navGroups as $groupTitle => $items)
           <div class="px-3 pt-4 pb-1.5 text-[10px] font-bold tracking-widest text-blue-300/60 uppercase first:pt-1">
-            {{ $groupTitle }}
+            {{ $isEnglishAdmin ? $navGroupLabelsEn[$groupTitle] : $groupTitle }}
           </div>
           @foreach($items as $item)
             @php $isActive = request()->routeIs($item['route']); @endphp
@@ -141,7 +149,7 @@
                class="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-left text-[13px] font-semibold transition-all duration-200 {{ $isActive ? 'bg-natusi-royal text-white shadow-glow' : 'text-blue-100/80 hover:bg-white/10 hover:text-white' }}">
               <span class="flex items-center gap-3 min-w-0">
                 <i data-lucide="{{ $item['icon'] }}" class="w-[18px] h-[18px] shrink-0 {{ $isActive ? 'text-white' : 'text-blue-300/80' }}"></i>
-                <span class="truncate">{{ $item['label'] }}</span>
+                <span class="truncate">{{ $isEnglishAdmin ? $item['label_en'] : $item['label'] }}</span>
               </span>
               @if($item['badge'] > 0)
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 {{ $isActive ? 'bg-white text-natusi-royal' : 'bg-rose-500 text-white' }}">
@@ -159,23 +167,23 @@
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-blue-100 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              Cloud Sync Aktif
+              {{ $isEnglishAdmin ? 'Cloud Sync Active' : 'Cloud Sync Aktif' }}
             </span>
             <span class="text-[11px] font-bold text-blue-300">v2.4</span>
           </div>
           <p class="text-[11px] text-blue-200/75 leading-relaxed mb-3">
-            Perubahan konten otomatis tersinkron ke <span class="text-white font-medium">natusi.co.id</span>
+            {{ $isEnglishAdmin ? 'Content changes automatically sync to' : 'Perubahan konten otomatis tersinkron ke' }} <span class="text-white font-medium">natusi.co.id</span>
           </p>
           <div class="space-y-2">
             <a href="{{ route('home') }}" target="_blank"
                class="w-full py-2 px-3 rounded-xl bg-natusi-royal hover:bg-natusi-royalDark text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
               <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-              Buka Website Publik
+              {{ $isEnglishAdmin ? 'Open Public Website' : 'Buka Website Publik' }}
             </a>
             <button type="button" onclick="openElementModal('website-preview-modal')"
                     class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors border border-white/10">
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-              Pratinjau Cepat CMS
+              {{ $isEnglishAdmin ? 'Quick CMS Preview' : 'Pratinjau Cepat CMS' }}
             </button>
           </div>
         </div>
@@ -197,7 +205,7 @@
           <div class="relative flex-1 max-w-md">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input id="global-search-input" type="text"
-                   placeholder="Cari layanan, proyek, pelamar, pesan..."
+                   placeholder="{{ $isEnglishAdmin ? 'Search services, projects, applicants, messages...' : 'Cari layanan, proyek, pelamar, pesan...' }}"
                    oninput="handleGlobalSearch(this.value)"
                    onfocus="handleGlobalSearch(this.value)"
                    class="w-full pl-10 pr-12 py-2.5 rounded-xl bg-natusi-ice border border-slate-200/80 text-sm text-slate-700 placeholder-slate-400 focus:bg-white focus:border-natusi-royal focus:ring-2 focus:ring-blue-100 outline-none transition-all" />
@@ -210,14 +218,15 @@
           </div>
         </div>
 
-        <!-- Kanan: SLA, Bahasa, Notifikasi, Profil -->
+        <!-- Kanan: Status Sistem, Bahasa, Notifikasi, Profil -->
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div class="hidden xl:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50/90 border border-emerald-200/80 text-emerald-700">
-            <span class="relative flex h-2.5 w-2.5">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          <div id="system-status-indicator" title="Memeriksa koneksi aplikasi dan database"
+               class="hidden xl:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">
+            <span id="system-status-dot" class="relative flex h-2.5 w-2.5">
+              <span id="system-status-ping" class="hidden absolute inline-flex h-full w-full rounded-full opacity-75"></span>
+              <span id="system-status-core" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-400"></span>
             </span>
-            <span class="text-xs font-bold tracking-tight">Live • 99.96% Uptime SLA</span>
+            <span id="system-status-label" class="text-xs font-bold tracking-tight">Memeriksa status...</span>
           </div>
 
           <!-- Switcher Bahasa -->
@@ -229,7 +238,7 @@
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
             </button>
             <div id="lang-dropdown" class="hidden absolute right-0 mt-2 w-44 bg-white rounded-2xl shadow-xl border border-slate-200/90 p-1.5 z-50">
-              <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Bahasa Konten CMS</div>
+              <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ $isEnglishAdmin ? 'CMS Content Language' : 'Bahasa Konten CMS' }}</div>
               <a href="{{ route('admin.switch-lang', 'ID') }}"
                  class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold hover:bg-blue-50 text-slate-700 transition-colors">
                 <span>🇮🇩 Indonesia (ID)</span>
@@ -257,12 +266,12 @@
             <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200/90 overflow-hidden z-50">
               <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
                 <div>
-                  <h4 class="text-sm font-bold text-natusi-navy">Notifikasi Terbaru</h4>
-                  <p class="text-[11px] text-slate-400">Pesan konsultasi & pendaftar magang</p>
+                  <h4 class="text-sm font-bold text-natusi-navy">{{ $isEnglishAdmin ? 'Latest Notifications' : 'Notifikasi Terbaru' }}</h4>
+                  <p class="text-[11px] text-slate-400">{{ $isEnglishAdmin ? 'Consultation messages & internship applicants' : 'Pesan konsultasi & pendaftar magang' }}</p>
                 </div>
                 <form action="{{ route('admin.notifications.read-all') }}" method="POST">
                   @csrf
-                  <button type="submit" class="text-xs font-semibold text-natusi-royal hover:underline">Tandai dibaca</button>
+                  <button type="submit" class="text-xs font-semibold text-natusi-royal hover:underline">{{ $isEnglishAdmin ? 'Mark all as read' : 'Tandai dibaca' }}</button>
                 </form>
               </div>
               <div class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
@@ -285,7 +294,7 @@
               </div>
               <div class="p-2.5 bg-slate-50 border-t border-slate-100 text-center">
                 <a href="{{ route('admin.messages.index') }}" class="text-xs font-bold text-natusi-royal hover:text-natusi-royalDark">
-                  Lihat Semua Pesan & Aktivitas →
+                  {{ $isEnglishAdmin ? 'View All Messages & Activity' : 'Lihat Semua Pesan & Aktivitas' }} →
                 </a>
               </div>
             </div>
@@ -311,16 +320,16 @@
                 <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-blue-50 text-natusi-royal text-[10px] font-bold">{{ $currentUser->role }}</span>
               </div>
               <a href="{{ route('admin.settings.index') }}" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-natusi-ice">
-                <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i> Pengaturan Akun & Web
+                <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i> {{ $isEnglishAdmin ? 'Account & Website Settings' : 'Pengaturan Akun & Web' }}
               </a>
               <a href="{{ route('admin.team.index') }}" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-natusi-ice">
-                <i data-lucide="users" class="w-4 h-4 text-slate-400"></i> Kelola Tim Natusi
+                <i data-lucide="users" class="w-4 h-4 text-slate-400"></i> {{ $isEnglishAdmin ? 'Manage Natusi Team' : 'Kelola Tim Natusi' }}
               </a>
               <div class="my-1 border-t border-slate-100"></div>
               <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">
-                  <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Panel
+                  <i data-lucide="log-out" class="w-4 h-4"></i> {{ $isEnglishAdmin ? 'Sign Out' : 'Keluar Panel' }}
                 </button>
               </form>
             </div>
@@ -332,7 +341,7 @@
       <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
         @if($errors->any())
           <div class="mb-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1">
-            <p class="font-extrabold">Mohon periksa kembali isian formulir:</p>
+            <p class="font-extrabold">{{ $isEnglishAdmin ? 'Please review the form entries:' : 'Mohon periksa kembali isian formulir:' }}</p>
             <ul class="list-disc pl-4 space-y-0.5">
               @foreach($errors->all() as $err)
                 <li>{{ $err }}</li>
@@ -346,7 +355,7 @@
 
       <!-- Footer Admin -->
       <footer class="px-6 lg:px-8 py-4 border-t border-natusi-cardBorder bg-white/60 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <p>© 2026 <strong class="text-natusi-navy">{{ $siteSettings['company_name'] ?? 'CV Natusi Solusindo' }}</strong>. Hak cipta dilindungi undang-undang.</p>
+        <p>© 2026 <strong class="text-natusi-navy">{{ $siteSettings['company_name'] ?? 'CV Natusi Solusindo' }}</strong>. {{ $isEnglishAdmin ? 'All rights reserved.' : 'Hak cipta dilindungi undang-undang.' }}</p>
         <p class="flex items-center gap-3">
           <span>CMS Natusi v2.4 (Laravel)</span>
           <span class="text-slate-300">•</span>
@@ -574,8 +583,57 @@
       }, 3800);
     }
 
+    async function refreshSystemStatus() {
+      const indicator = document.getElementById('system-status-indicator');
+      const label = document.getElementById('system-status-label');
+      const ping = document.getElementById('system-status-ping');
+      const core = document.getElementById('system-status-core');
+
+      if (!indicator || !label || !ping || !core) return;
+
+      const checkedAt = new Date();
+
+      try {
+        const response = await fetch(@json(route('admin.system-status')), {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        });
+
+        if (!response.ok) throw new Error('Status check failed');
+
+        const result = await response.json();
+        if (result.status !== 'online') throw new Error('System is not healthy');
+
+        const time = new Intl.DateTimeFormat('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }).format(new Date(result.checked_at));
+
+        indicator.className = 'hidden xl:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50/90 border border-emerald-200/80 text-emerald-700';
+        indicator.title = `Aplikasi dan database terhubung. Pemeriksaan terakhir ${time}.`;
+        label.textContent = `Aktif • DB ${time}`;
+        ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+        core.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500';
+      } catch (error) {
+        const time = new Intl.DateTimeFormat('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }).format(checkedAt);
+
+        indicator.className = 'hidden xl:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800';
+        indicator.title = 'Pemeriksaan gagal. Periksa koneksi, sesi admin, dan layanan aplikasi.';
+        label.textContent = `Status tidak diketahui • ${time}`;
+        ping.className = 'hidden absolute inline-flex h-full w-full rounded-full opacity-75';
+        core.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500';
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
+      refreshSystemStatus();
+      setInterval(refreshSystemStatus, 60000);
       @if(session('toast_success'))
         showToast(@json(session('toast_success')), 'success');
       @endif

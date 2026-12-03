@@ -23,17 +23,49 @@ class SettingController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
+        $googleMapsUrl = $request->input('google_maps_url');
+        if (is_string($googleMapsUrl)) {
+            $googleMapsUrl = trim($googleMapsUrl);
+            if ($googleMapsUrl !== '' && ! preg_match('~^https?://~i', $googleMapsUrl)) {
+                $googleMapsUrl = 'https://' . ltrim($googleMapsUrl, '/');
+            }
+            $request->merge(['google_maps_url' => $googleMapsUrl]);
+        }
+
         $data = $request->validate([
             'company_name' => ['required', 'string', 'max:180'],
             'email' => ['required', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:60'],
             'work_hours' => ['required', 'string', 'max:120'],
             'address' => ['required', 'string', 'max:255'],
+            'google_maps_url' => [
+                'nullable',
+                'url',
+                'max:2048',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value === null || $value === '') {
+                        return;
+                    }
+
+                    $host = strtolower((string) parse_url($value, PHP_URL_HOST));
+                    $path = (string) parse_url($value, PHP_URL_PATH);
+                    $knownMapsHosts = ['maps.google.com', 'maps.google.co.id', 'maps.app.goo.gl', 'goo.gl'];
+                    $googleHosts = ['google.com', 'www.google.com', 'google.co.id', 'www.google.co.id'];
+                    $isGoogleMapsUrl = in_array($host, $knownMapsHosts, true)
+                        || (in_array($host, $googleHosts, true) && str_starts_with($path, '/maps'));
+
+                    if (! $isGoogleMapsUrl) {
+                        $fail('Masukkan tautan Google Maps yang valid.');
+                    }
+                },
+            ],
             'social_instagram' => ['nullable', 'url', 'max:255'],
             'social_linkedin' => ['nullable', 'url', 'max:255'],
             'social_youtube' => ['nullable', 'url', 'max:255'],
             'social_tiktok' => ['nullable', 'url', 'max:255'],
             'default_lang' => ['required', 'in:ID,EN'],
+        ], [
+            'google_maps_url.url' => 'Masukkan tautan Google Maps lengkap, misalnya https://maps.app.goo.gl/tautan-lokasi.',
         ]);
 
         foreach ($data as $key => $val) {

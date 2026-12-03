@@ -9,9 +9,12 @@ class Service extends Model
     protected $fillable = [
         'category',
         'title',
+        'title_en',
         'description',
+        'description_en',
         'icon',
         'items',
+        'items_en',
         'is_active',
         'is_featured',
         'sort_order',
@@ -21,6 +24,7 @@ class Service extends Model
     {
         return [
             'items' => 'array',
+            'items_en' => 'array',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
         ];
