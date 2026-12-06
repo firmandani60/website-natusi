@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\ConsultationMessage;
-use App\Models\EduStep;
 use App\Models\HomeAboutContent;
 use App\Models\HomeAboutOffering;
 use App\Models\JobVacancy;
@@ -757,49 +756,13 @@ class AdminPanelTest extends TestCase
             ->assertSee('Belum ada dokumen legalitas yang dipublikasikan.');
     }
 
-    public function test_admin_curriculum_changes_are_reflected_on_the_public_page(): void
-    {
-        $user = User::factory()->create(['role' => 'Super Admin']);
-        $steps = collect([
-            ['step' => '01', 'title' => 'Orientasi', 'duration' => 'Minggu 1', 'description' => 'Pengenalan program.'],
-            ['step' => '02', 'title' => 'Pelatihan', 'duration' => 'Minggu 2-4', 'description' => 'Materi dasar.'],
-            ['step' => '03', 'title' => 'Proyek', 'duration' => 'Minggu 5-8', 'description' => 'Praktik proyek.'],
-            ['step' => '04', 'title' => 'Evaluasi', 'duration' => 'Minggu 9', 'description' => 'Evaluasi hasil.'],
-        ])->map(fn (array $data) => EduStep::create($data));
-
-        $this->actingAs($user)
-            ->get(route('admin.education.index', ['tab' => 'curriculum']))
-            ->assertOk()
-            ->assertSee('Konten landing page')
-            ->assertSee('Lihat halaman');
-
-        $payload = $steps->values()->map(fn (EduStep $step, int $index) => [
-            'id' => $step->id,
-            'title' => $index === 0 ? 'Tahap diperbarui dari admin' : $step->title,
-            'duration' => $step->duration,
-            'description' => $index === 0 ? 'Deskripsi terbaru dari editor kurikulum.' : $step->description,
-        ])->all();
-
-        $this->actingAs($user)
-            ->put(route('admin.education.steps.update'), ['steps' => $payload])
-            ->assertRedirect(route('admin.education.index', ['tab' => 'curriculum']));
-
-        $this->get('/')
-            ->assertOk()
-            ->assertSee('Tahap diperbarui dari admin')
-            ->assertSee('Deskripsi terbaru dari editor kurikulum.')
-            ->assertSee('Minggu 1')
-            ->assertSee('Magang Programmer')
-            ->assertDontSee('Terintegrasi otomatis dengan sistem seleksi Admin Natusi');
-    }
-
     public function test_public_education_form_and_admin_use_the_same_program_choices(): void
     {
         $this->get('/')
             ->assertOk()
             ->assertSee('Pilih program')
-            ->assertSee('BootCamp Fullstack')
-            ->assertSee('Magang Jaringan &amp; Cloud', false);
+            ->assertSee('BOOTCAMP BRONZE')
+            ->assertSee('BOOTCAMP ENTERPRIZE');
 
         $this->post(route('education.register'), [
             'name' => 'Peserta Uji',
@@ -816,13 +779,13 @@ class AdminPanelTest extends TestCase
         $this->post(route('education.register'), [
             'name' => 'Peserta Uji',
             'origin' => 'Kampus Uji',
-            'program' => 'BootCamp Fullstack',
+            'program' => 'BOOTCAMP BRONZE',
         ])->assertRedirect()
             ->assertSessionHas('education_success');
 
         $this->assertDatabaseHas('edu_applicants', [
             'name' => 'Peserta Uji',
-            'program' => 'BootCamp Fullstack',
+            'program' => 'BOOTCAMP BRONZE',
             'batch' => 'Belum ditentukan',
             'status' => 'Baru',
         ]);
@@ -836,7 +799,7 @@ class AdminPanelTest extends TestCase
             ->post(route('admin.education.applicants.store'), [
                 'name' => 'Peserta Admin',
                 'origin' => 'SMK Uji',
-                'program' => 'Magang Programmer',
+                'program' => 'BOOTCAMP BRONZE',
                 'batch' => 'Batch 18',
                 'portfolio_url' => 'https://github.com/peserta',
             ])
@@ -844,7 +807,7 @@ class AdminPanelTest extends TestCase
 
         $this->assertDatabaseHas('edu_applicants', [
             'name' => 'Peserta Admin',
-            'program' => 'Magang Programmer',
+            'program' => 'BOOTCAMP BRONZE',
             'batch' => 'Batch 18',
             'portfolio_url' => 'https://github.com/peserta',
         ]);
@@ -860,7 +823,7 @@ class AdminPanelTest extends TestCase
             ->assertSee('Belum ada pendaftar')
             ->assertSee('Tambah pendaftar')
             ->assertSee('Pilih program')
-            ->assertSee('BootCamp Fullstack')
+            ->assertSee('BOOTCAMP BRONZE')
             ->assertSee('Batch (opsional)');
     }
 
@@ -1183,13 +1146,13 @@ class AdminPanelTest extends TestCase
 
         $this->actingAs($user)
             ->put(route('admin.education.programs.update'), ['programs' => $programs])
-            ->assertRedirect(route('admin.education.index', ['tab' => 'programs']));
+            ->assertRedirect(route('admin.education.index', ['tab' => 'cards']));
 
         $this->get('/')
             ->assertOk()
             ->assertSee('Web Application Internship')
             ->assertSee('Product Design Bootcamp')
-            ->assertDontSee('BootCamp Fullstack');
+            ->assertDontSee('BOOTCAMP BRONZE');
 
         $this->post(route('education.register'), [
             'name' => 'Program Participant',

@@ -739,20 +739,19 @@
     </section>
 
     {{-- 8. PROGRAM EDUKASI --}}
-    <section id="edukasi" class="py-20 bg-natusi-light scroll-mt-[72px]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
-                <div class="max-w-2xl">
-                    <p x-text="lang === 'EN' ? 'INTERNSHIP & BOOTCAMP' : 'MAGANG & BOOTCAMP'" class="text-[11px] font-bold tracking-[0.2em] text-blue-600 uppercase">MAGANG &amp; BOOTCAMP</p>
-                    <h2 x-text="lang === 'EN' ? 'Natusi Learning Programs' : 'Program Edukasi Natusi'" class="mt-2 text-2xl sm:text-4xl font-extrabold text-slate-900">Program Edukasi Natusi</h2>
-                    <p x-text="lang === 'EN' ? 'Explore the program stages and choose a path that matches your interests. Our team maintains the curriculum.' : 'Kenali tahapan program dan pilih jalur yang sesuai dengan minat Anda. Informasi tahapan berikut dikelola langsung oleh tim Natusi.'" class="mt-3 text-slate-600 text-sm sm:text-base leading-relaxed">
-                        Kenali tahapan program dan pilih jalur yang sesuai dengan minat Anda. Informasi tahapan berikut dikelola langsung oleh tim Natusi.
-                    </p>
-                </div>
-                <span class="inline-flex items-center gap-2 self-start lg:self-auto px-3.5 py-2 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-600">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    {{ count($educations) }} tahapan program
-                </span>
+    <section id="edukasi" class="relative isolate scroll-mt-[72px] overflow-hidden bg-[#f5f8ff] py-20 sm:py-24">
+        <div aria-hidden="true" class="pointer-events-none absolute -right-40 -top-32 h-96 w-96 rounded-full bg-blue-200/40 blur-3xl"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -bottom-48 -left-40 h-96 w-96 rounded-full bg-indigo-100/70 blur-3xl"></div>
+        <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl">
+                <p class="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/80 px-3 py-1.5 text-[11px] font-extrabold tracking-[0.12em] text-blue-700 shadow-sm">
+                    <i data-lucide="graduation-cap" class="h-4 w-4"></i>
+                    <span x-text="lang === 'EN' ? 'INTERNSHIP & BOOTCAMP' : 'MAGANG & BOOTCAMP'">MAGANG &amp; BOOTCAMP</span>
+                </p>
+                <h2 x-text="lang === 'EN' ? 'Natusi Learning Programs' : 'Program Edukasi Natusi'" class="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">Program Edukasi Natusi</h2>
+                <p x-text="lang === 'EN' ? 'Join a Natusi BootCamp and get ready to start your career.' : 'Dengan mengikuti BootCamp Natusi, Anda dipersiapkan untuk siap langsung bekerja.'" class="mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+                    Dengan mengikuti BootCamp Natusi, Anda dipersiapkan untuk siap langsung bekerja.
+                </p>
             </div>
 
             @if(session('education_success'))
@@ -770,47 +769,63 @@
                 </div>
             @endif
 
-            @if(count($educations))
-                <div class="mt-9 grid grid-cols-1 md:grid-cols-2 gap-4">
-                    @foreach($educations as $edu)
-                        <article class="group bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:border-blue-200 transition">
-                            <div class="flex items-start gap-4">
-                                <span class="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-extrabold shadow-md shadow-blue-900/15">
-                                    {{ $edu['number'] }}
-                                </span>
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="text-[10px] font-extrabold tracking-wider uppercase text-blue-700"><span x-text="lang === 'EN' ? 'Stage' : 'Tahap'">Tahap</span> {{ $edu['number'] }}</span>
-                                        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">{{ $edu['duration'] }}</span>
-                                    </div>
-                                    <h3 class="mt-2 text-lg font-extrabold text-slate-900 group-hover:text-blue-800 transition">{{ $edu['title'] }}</h3>
-                                    <p class="mt-2 text-sm text-slate-600 leading-relaxed">{{ $edu['description'] }}</p>
+            @if(count($educationCards))
+                <div class="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4">
+                    @foreach($educationCards as $card)
+                        <article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_18px_40px_rgba(37,99,235,0.12)]">
+                            <div class="relative aspect-[16/7] overflow-hidden bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-950">
+                            @if($card['image_url'])
+                                <img src="{{ $card['image_url'] }}" alt="{{ $card['title'] }}" loading="lazy"
+                                     class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
+                            @else
+                                <span aria-hidden="true" class="absolute -right-10 -top-16 h-64 w-64 rounded-full border border-white/10"></span>
+                                <span aria-hidden="true" class="absolute -right-2 -top-8 h-48 w-48 rounded-full border border-white/10"></span>
+                                <div class="relative flex h-full items-center justify-between px-6 text-white sm:px-8">
+                                    <span class="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-blue-100 shadow-lg backdrop-blur-sm">
+                                        <i data-lucide="graduation-cap" class="h-8 w-8"></i>
+                                    </span>
+                                    <span class="max-w-[220px] text-right text-xs font-extrabold uppercase leading-5 tracking-[0.16em] text-blue-100/90 sm:text-sm"
+                                          x-text="lang === 'EN' ? 'Learn. Build. Grow.' : 'Belajar. Berkarya. Bertumbuh.'">Belajar. Berkarya. Bertumbuh.</span>
+                                </div>
+                            @endif
+                            </div>
+                            <div class="flex flex-1 flex-col p-5 sm:p-7">
+                                <h3 class="text-xl font-extrabold leading-tight tracking-tight text-slate-900">{{ $card['title'] }}</h3>
+                                <p class="mt-3 text-sm leading-6 text-slate-600">{{ $card['description'] }}</p>
+                                <div class="mt-auto flex flex-col gap-3 border-t border-slate-100 pt-5">
+                                    <a href="https://wa.me/{{ $whatsAppNumber }}?text={{ rawurlencode('Halo Natusi, saya ingin informasi lengkap mengenai ' . $card['title'] . '.') }}"
+                                       target="_blank" rel="noopener noreferrer"
+                                       class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 transition hover:bg-emerald-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-100">
+                                        <svg viewBox="0 0 32 32" aria-hidden="true" class="h-5 w-5 shrink-0 fill-current text-emerald-600">
+                                            <path fill-rule="evenodd" d="M16.04 2C8.32 2 2.04 8.28 2.04 16c0 2.47.65 4.88 1.88 7L2 30l7.2-1.89A13.93 13.93 0 0 0 16.04 30C23.76 30 30.04 23.72 30.04 16S23.76 2 16.04 2Zm0 25.46c-2.14 0-4.24-.58-6.08-1.68l-.44-.26-4.27 1.12 1.14-4.16-.29-.45A11.55 11.55 0 1 1 16.04 27.46Zm6.34-8.65c-.35-.18-2.05-1.01-2.37-1.13-.32-.12-.55-.18-.78.18-.23.35-.9 1.13-1.1 1.36-.2.23-.4.26-.75.09-.35-.18-1.49-.55-2.84-1.75-1.05-.94-1.76-2.1-1.97-2.45-.2-.35-.02-.54.15-.71.16-.16.35-.4.53-.6.18-.2.23-.35.35-.58.12-.23.06-.44-.03-.62-.09-.18-.78-1.88-1.07-2.57-.28-.68-.57-.59-.78-.6h-.67c-.23 0-.61.09-.93.44-.32.35-1.22 1.19-1.22 2.89 0 1.7 1.25 3.35 1.42 3.58.18.23 2.45 3.74 5.93 5.24.83.36 1.48.57 1.99.73.84.27 1.6.23 2.2.14.67-.1 2.05-.84 2.34-1.65.29-.81.29-1.5.2-1.65-.09-.15-.32-.23-.67-.41Z"/>
+                                        </svg>
+                                        <span x-text="lang === 'EN' ? 'Complete Information' : 'Informasi Lengkap'">Informasi Lengkap</span>
+                                    </a>
+                                    @if(filled($card['button_url']))
+                                        <a href="{{ $card['button_url'] }}" target="_blank" rel="noopener noreferrer"
+                                           class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-100">
+                                            <span>Link Pendaftaran</span>
+                                            <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+                                        </a>
+                                    @else
+                                        <span aria-disabled="true" title="Link pendaftaran belum tersedia"
+                                              class="inline-flex min-h-11 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-400">
+                                            <i data-lucide="clipboard-list" class="h-4 w-4"></i>
+                                            <span>Link Pendaftaran</span>
+                                        </span>
+                                    @endif
                                 </div>
                             </div>
                         </article>
                     @endforeach
                 </div>
             @else
-                <div class="mt-9 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+                <div class="mt-10 rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center shadow-sm">
                     <i data-lucide="book-open-text" class="w-9 h-9 mx-auto text-slate-300"></i>
-                    <h3 class="mt-3 text-sm font-bold text-slate-700">Tahapan program belum tersedia</h3>
-                    <p class="mt-1 text-xs text-slate-500">Informasi kurikulum akan ditampilkan setelah diperbarui oleh tim Natusi.</p>
+                    <h3 class="mt-3 text-sm font-bold text-slate-700">Kartu program belum tersedia</h3>
+                    <p class="mt-1 text-xs text-slate-500">Informasi program akan ditampilkan setelah diperbarui oleh tim Natusi.</p>
                 </div>
             @endif
-
-            <div class="mt-8 rounded-2xl bg-gradient-to-r from-[#0D2152] to-[#1748A8] p-6 sm:p-8 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                <div>
-                    <h3 x-text="lang === 'EN' ? 'Interested in joining a program?' : 'Tertarik mengikuti program?'" class="text-lg sm:text-xl font-extrabold">Tertarik mengikuti program?</h3>
-                    <p x-text="lang === 'EN' ? 'Choose a program and submit your application for our team to review.' : 'Pilih program yang diminati dan kirim pendaftaran untuk ditinjau tim kami.'" class="mt-1 text-sm text-blue-100">Pilih program yang diminati dan kirim pendaftaran untuk ditinjau tim kami.</p>
-                </div>
-                <button type="button" @click="selectedEduProgram = ''; eduModal = true"
-                        class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-blue-800 hover:bg-blue-50 text-sm font-bold transition shrink-0">
-                    <span x-text="lang === 'EN' ? 'Apply to a program' : 'Daftar program'">Daftar program</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                    </svg>
-                </button>
-            </div>
         </div>
     </section>
 

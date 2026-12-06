@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\AdminNotification;
 use App\Models\ConsultationMessage;
 use App\Models\EduApplicant;
-use App\Models\EduStep;
 use App\Models\HomeAboutContent;
 use App\Models\HomeAboutOffering;
 use App\Models\JobVacancy;
@@ -186,14 +185,13 @@ class HomeController extends Controller
             ])
             ->all();
 
-        // 7. Edukasi (terhubung langsung ke tabel edu_steps dari Admin)
-        $eduSteps = EduStep::orderBy('step')->get();
-        $educations = $eduSteps->map(fn (EduStep $st) => [
-            'number' => $st->step,
-            'title' => $st->title,
-            'duration' => $st->duration,
-            'description' => $st->description,
-        ])->all();
+        // 7. Kartu program edukasi dikelola melalui CMS.
+        $educationCards = array_map(fn (array $card) => [
+            ...$card,
+            'image_url' => $card['image_path']
+                ? Storage::disk('public')->url($card['image_path'])
+                : null,
+        ], EducationPrograms::cards());
         $educationPrograms = EducationPrograms::all();
 
         // 8. Lowongan terbuka yang dikelola admin.
@@ -220,7 +218,7 @@ class HomeController extends Controller
             'projects',
             'legalities',
             'clients',
-            'educations',
+            'educationCards',
             'educationPrograms',
             'openJobs',
             'applicationJob'

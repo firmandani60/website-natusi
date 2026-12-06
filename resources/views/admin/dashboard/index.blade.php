@@ -24,6 +24,12 @@
         <i data-lucide="edit-3" class="w-4 h-4 text-natusi-royal"></i>
         {{ $adminEnglish ? 'Edit Home Content' : 'Edit Konten Beranda' }}
       </a>
+      <a href="{{ route('admin.education.index', ['tab' => 'cards']) }}"
+         class="inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-bold text-blue-800 transition-colors hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
+        <i data-lucide="layout-grid" class="h-4 w-4 text-blue-600"></i>
+        <span>{{ $adminEnglish ? 'Manage Education Cards' : 'Kelola Kartu Edukasi' }}</span>
+        <i data-lucide="arrow-right" class="h-3.5 w-3.5 text-blue-500"></i>
+      </a>
       <a href="{{ route('admin.portfolio.index', ['add' => 1]) }}"
          class="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-natusi-royal px-4 py-2.5 text-xs font-bold text-white shadow-glow transition-all hover:bg-natusi-royalDark">
         <i data-lucide="plus" class="w-4 h-4"></i>

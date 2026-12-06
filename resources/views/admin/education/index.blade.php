@@ -10,7 +10,7 @@
         PROGRAM EDUKASI
       </div>
       <h1 class="text-2xl font-extrabold text-natusi-navy">Program Edukasi</h1>
-      <p class="text-sm text-slate-500 mt-1">Kelola pendaftar dan tahapan kurikulum yang tampil di halaman publik.</p>
+      <p class="text-sm text-slate-500 mt-1">Kelola pendaftar serta kartu program yang ditampilkan di halaman publik.</p>
     </div>
     <nav aria-label="Menu program edukasi" class="inline-flex p-1.5 rounded-2xl bg-white border border-natusi-cardBorder shadow-xs self-start">
       <a href="{{ route('admin.education.index', ['tab' => 'applicants']) }}"
@@ -19,17 +19,11 @@
         Pendaftar
         <span class="px-1.5 py-0.5 rounded-md {{ $subTab === 'applicants' ? 'bg-white/20' : 'bg-slate-100' }}">{{ $stats['total'] }}</span>
       </a>
-      <a href="{{ route('admin.education.index', ['tab' => 'curriculum']) }}"
-         class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 {{ $subTab === 'curriculum' ? 'bg-natusi-royal text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50' }}">
-        <i data-lucide="book-open-text" class="w-4 h-4"></i>
-        Kurikulum
-        <span class="px-1.5 py-0.5 rounded-md {{ $subTab === 'curriculum' ? 'bg-white/20' : 'bg-slate-100' }}">{{ $steps->count() }}</span>
-      </a>
-      <a href="{{ route('admin.education.index', ['tab' => 'programs']) }}"
-         class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 {{ $subTab === 'programs' ? 'bg-natusi-royal text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50' }}">
-        <i data-lucide="list-checks" class="w-4 h-4"></i>
-        Pilihan Program
-        <span class="px-1.5 py-0.5 rounded-md {{ $subTab === 'programs' ? 'bg-white/20' : 'bg-slate-100' }}">{{ count($educationPrograms) }}</span>
+      <a href="{{ route('admin.education.index', ['tab' => 'cards']) }}"
+         class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 {{ $subTab === 'cards' ? 'bg-natusi-royal text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50' }}">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        Kartu Program
+        <span class="px-1.5 py-0.5 rounded-md {{ $subTab === 'cards' ? 'bg-white/20' : 'bg-slate-100' }}">{{ count($educationCards) }}</span>
       </a>
     </nav>
   </div>
@@ -144,105 +138,120 @@
         </table>
       </div>
     </div>
-  @elseif($subTab === 'curriculum')
-    @if($steps->count() === 4)
-      <form action="{{ route('admin.education.steps.update') }}" method="POST" class="bg-white rounded-2xl border border-natusi-cardBorder shadow-card overflow-hidden">
-        @csrf @method('PUT')
-        <div class="px-5 sm:px-7 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <p class="text-[11px] font-extrabold tracking-wider text-natusi-royal uppercase">Konten landing page</p>
-            <h2 class="mt-1 text-lg font-extrabold text-natusi-navy">Tahapan program</h2>
-            <p class="text-xs text-slate-500 mt-1">Edit judul, durasi, dan ringkasan. Perubahan akan tampil di halaman publik setelah disimpan.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <a href="{{ route('home') }}#edukasi" target="_blank" rel="noopener"
-               class="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center gap-2">
-              <i data-lucide="external-link" class="w-4 h-4"></i> Lihat halaman
-            </a>
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-natusi-royal hover:bg-natusi-royalDark text-white text-xs font-bold flex items-center gap-2 shadow-glow">
-              <i data-lucide="save" class="w-4 h-4"></i> Simpan
-            </button>
-          </div>
-        </div>
-
-        <div class="p-5 sm:p-7 grid grid-cols-1 xl:grid-cols-2 gap-4">
-          @foreach($steps as $idx => $st)
-            <section class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
-              <input type="hidden" name="steps[{{ $idx }}][id]" value="{{ old("steps.{$idx}.id", $st->id) }}">
-              <div class="flex items-center gap-3">
-                <span class="w-11 h-11 rounded-xl bg-natusi-navy text-white flex items-center justify-center font-extrabold">{{ $st->step }}</span>
-                <div>
-                  <p class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">Tahap {{ $idx + 1 }} dari 4</p>
-                  <p class="text-xs font-semibold text-slate-600">Konten yang ditampilkan kepada pengunjung</p>
-                </div>
-              </div>
-              <label class="block text-xs font-bold text-slate-700">
-                Judul tahap
-                <input name="steps[{{ $idx }}][title]" type="text" required maxlength="180"
-                       value="{{ old("steps.{$idx}.title", $st->title) }}"
-                       class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-natusi-navy outline-none focus:border-natusi-royal focus:ring-2 focus:ring-blue-100">
-              </label>
-              <label class="block text-xs font-bold text-slate-700">
-                Durasi
-                <input name="steps[{{ $idx }}][duration]" type="text" required maxlength="80"
-                       value="{{ old("steps.{$idx}.duration", $st->duration) }}"
-                       placeholder="Contoh: Minggu 1–2"
-                       class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm outline-none focus:border-natusi-royal focus:ring-2 focus:ring-blue-100">
-              </label>
-              <label class="block text-xs font-bold text-slate-700">
-                Ringkasan materi dan target
-                <textarea name="steps[{{ $idx }}][description]" required maxlength="5000" rows="4"
-                          class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 leading-relaxed outline-none focus:border-natusi-royal focus:ring-2 focus:ring-blue-100">{{ old("steps.{$idx}.description", $st->description) }}</textarea>
-              </label>
-            </section>
-          @endforeach
-        </div>
-        <div class="px-5 sm:px-7 pb-5 flex justify-end">
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-natusi-royal hover:bg-natusi-royalDark text-white text-xs font-bold flex items-center gap-2 shadow-glow">
-            <i data-lucide="save" class="w-4 h-4"></i> Simpan semua perubahan
-          </button>
-        </div>
-      </form>
-    @else
-      <div class="rounded-2xl border border-dashed border-amber-300 bg-amber-50 p-8 text-center">
-        <i data-lucide="triangle-alert" class="w-9 h-9 mx-auto text-amber-600"></i>
-        <h2 class="mt-3 text-sm font-bold text-amber-900">Tahapan kurikulum belum lengkap</h2>
-        <p class="mt-1 text-xs text-amber-800">Editor membutuhkan tepat 4 tahap agar urutan di admin dan landing page tetap konsisten. Saat ini ada {{ $steps->count() }} tahap.</p>
-      </div>
-    @endif
   @else
-    <form action="{{ route('admin.education.programs.update') }}" method="POST" class="bg-white rounded-2xl border border-natusi-cardBorder shadow-card overflow-hidden">
+    <form action="{{ route('admin.education.programs.update') }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-2xl border border-natusi-cardBorder shadow-card overflow-hidden">
       @csrf @method('PUT')
       <div class="px-5 sm:px-7 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p class="text-[11px] font-extrabold tracking-wider text-natusi-royal uppercase">Form pendaftaran landing page</p>
-          <h2 class="mt-1 text-lg font-extrabold text-natusi-navy">Pilihan program edukasi</h2>
-          <p class="text-xs text-slate-500 mt-1">Daftar ini menjadi pilihan pada dropdown pendaftaran. Nama program yang dipilih peserta juga tercatat pada kolom program di tab Pendaftar.</p>
+          <p class="text-[11px] font-extrabold tracking-wider text-natusi-royal uppercase">Konten landing page</p>
+          <h2 class="mt-1 text-lg font-extrabold text-natusi-navy">Kartu program edukasi</h2>
+          <p class="text-xs text-slate-500 mt-1">Atur konten kartu dan tambahkan tombol dengan URL tujuan. Tombol WhatsApp tetap tersedia di landing page.</p>
         </div>
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-natusi-royal hover:bg-natusi-royalDark text-white text-xs font-bold flex items-center gap-2 shadow-glow">
-          <i data-lucide="save" class="w-4 h-4"></i> Simpan program
-        </button>
+        <div class="flex items-center gap-2">
+          <a href="{{ route('home') }}#edukasi" target="_blank" rel="noopener"
+             class="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center gap-2">
+            <i data-lucide="external-link" class="w-4 h-4"></i> Lihat halaman
+          </a>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-natusi-royal hover:bg-natusi-royalDark text-white text-xs font-bold flex items-center gap-2 shadow-glow">
+            <i data-lucide="save" class="w-4 h-4"></i> Simpan kartu
+          </button>
+        </div>
       </div>
       <div class="p-5 sm:p-7">
         @if($errors->has('programs') || $errors->has('programs.*'))
           <p role="alert" class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
-            {{ $errors->first('programs') ?: $errors->first('programs.*') }}
+            {{ $errors->first('programs') ?: $errors->first('programs.*.title') ?: $errors->first('programs.*.description') ?: $errors->first('programs.*') }}
           </p>
         @endif
-        <div id="education-program-list" class="space-y-3">
-          @foreach(old('programs', $educationPrograms) as $program)
-            <div class="education-program-row flex items-center gap-3">
-              <label class="sr-only">Nama program edukasi</label>
-              <input name="programs[]" required maxlength="120" value="{{ $program }}" placeholder="Contoh: Magang Programmer"
-                     class="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl bg-natusi-ice border border-slate-200 text-sm outline-none focus:bg-white focus:border-natusi-royal">
-              <button type="button" class="remove-education-program px-3 py-2.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold">Hapus</button>
-            </div>
+        @php
+          $educationCardsForEditor = old('programs', $educationCards);
+        @endphp
+        <div id="education-program-list" data-next-index="{{ count($educationCardsForEditor) ? max(array_keys($educationCardsForEditor)) + 1 : 0 }}" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          @foreach($educationCardsForEditor as $idx => $card)
+            @php
+              $cardTitle = is_array($card) ? ($card['title'] ?? '') : $card;
+              $cardDescription = is_array($card) ? ($card['description'] ?? '') : '';
+              $cardImagePath = is_array($card)
+                  ? ($card['image_path'] ?? ($educationCards[$idx]['image_path'] ?? null))
+                  : ($educationCards[$idx]['image_path'] ?? null);
+              $cardButtonUrl = is_array($card)
+                  ? ($card['button_url'] ?? ($educationCards[$idx]['button_url'] ?? ''))
+                  : ($educationCards[$idx]['button_url'] ?? '');
+            @endphp
+            <section class="education-program-row rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-natusi-royal">
+                  <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Kartu program
+                </span>
+                <button type="button" class="remove-education-program px-3 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold">Hapus</button>
+              </div>
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div class="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                  <img src="{{ $cardImagePath ? asset('storage/'.$cardImagePath) : '' }}" alt="" data-existing-src="{{ $cardImagePath ? asset('storage/'.$cardImagePath) : '' }}"
+                       class="education-card-image-preview h-full w-full object-cover {{ $cardImagePath && !old("programs.{$idx}.remove_image") ? '' : 'hidden' }}">
+                  <span class="education-card-image-placeholder flex flex-col items-center gap-1 text-slate-400 {{ $cardImagePath && !old("programs.{$idx}.remove_image") ? 'hidden' : '' }}">
+                    <i data-lucide="image-plus" class="h-6 w-6"></i>
+                    <span class="text-[9px] font-bold uppercase tracking-wide">Pratinjau</span>
+                  </span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <label class="block text-xs font-bold text-slate-700">
+                    Gambar kartu
+                    <input type="file" name="programs[{{ $idx }}][image]" accept="image/png,image/jpeg,image/webp" data-education-card-image
+                           class="mt-1.5 block w-full text-xs font-medium text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:font-bold file:text-natusi-royal hover:file:bg-blue-50">
+                  </label>
+                  <p class="mt-1 text-[10px] text-slate-500">JPG, PNG, atau WebP · Maksimal 3 MB</p>
+                  @if($cardImagePath)
+                    <label class="mt-2 inline-flex items-center gap-2 text-[11px] font-semibold text-rose-700">
+                      <input type="checkbox" name="programs[{{ $idx }}][remove_image]" value="1" data-remove-education-card-image
+                             {{ old("programs.{$idx}.remove_image") ? 'checked' : '' }} class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                      Hapus gambar saat disimpan
+                    </label>
+                  @endif
+                </div>
+              </div>
+              <label class="block text-xs font-bold text-slate-700">
+                Judul program
+                <input name="programs[{{ $idx }}][title]" required maxlength="120" value="{{ $cardTitle }}" placeholder="Contoh: BOOTCAMP BRONZE"
+                       class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-bold text-natusi-navy outline-none focus:border-natusi-royal focus:ring-2 focus:ring-blue-100">
+              </label>
+              <label class="block text-xs font-bold text-slate-700">
+                Deskripsi
+                <textarea name="programs[{{ $idx }}][description]" required maxlength="5000" rows="5" placeholder="Jelaskan isi dan manfaat program."
+                          class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 leading-relaxed outline-none focus:border-natusi-royal focus:ring-2 focus:ring-blue-100">{{ $cardDescription }}</textarea>
+              </label>
+              <div class="space-y-3 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-blue-50/70 p-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-2.5">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                      <i data-lucide="clipboard-list" class="h-4 w-4"></i>
+                    </span>
+                    <div>
+                      <p class="text-xs font-extrabold text-natusi-navy">Link Pendaftaran</p>
+                      <p class="mt-0.5 text-[10px] text-slate-500">Teks tombol tetap, atur tujuan tautannya di sini.</p>
+                    </div>
+                  </div>
+                  <span data-registration-status class="shrink-0 rounded-full {{ filled($cardButtonUrl) ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' }} px-2.5 py-1 text-[10px] font-bold">
+                    {{ filled($cardButtonUrl) ? 'URL diisi' : 'Nonaktif' }}
+                  </span>
+                </div>
+                <label class="block text-xs font-bold text-slate-700">
+                  URL tujuan
+                  <input type="text" name="programs[{{ $idx }}][button_url]" data-registration-url maxlength="2048" value="{{ $cardButtonUrl }}" placeholder="https://contoh.com/daftar atau #formulir"
+                         class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-natusi-royal focus:ring-2 focus:ring-blue-100">
+                </label>
+                <p class="text-[10px] leading-relaxed text-slate-500">Kosongkan URL agar tombol tetap terlihat tetapi nonaktif. Tautan eksternal dan alamat internal (/halaman atau #bagian) didukung.</p>
+              </div>
+              <p class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Tombol WhatsApp tetap tersedia pada landing page
+              </p>
+            </section>
           @endforeach
         </div>
-        <button type="button" id="add-education-program" class="mt-4 px-3.5 py-2.5 rounded-xl border border-dashed border-blue-300 text-natusi-royal hover:bg-blue-50 text-xs font-bold inline-flex items-center gap-2">
-          <i data-lucide="plus" class="w-4 h-4"></i> Tambah pilihan
+        <button type="button" id="add-education-program" {{ count($educationCardsForEditor) >= 30 ? 'disabled' : '' }} class="mt-4 px-3.5 py-2.5 rounded-xl border border-dashed border-blue-300 text-natusi-royal hover:bg-blue-50 text-xs font-bold inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50">
+          <i data-lucide="plus" class="w-4 h-4"></i> Tambah kartu
         </button>
-        <p class="mt-3 text-[11px] text-slate-500">Masukkan satu program per baris. Maksimal 30 pilihan; minimal satu pilihan harus tersedia.</p>
+        <p class="mt-3 text-[11px] text-slate-500">Maksimal 30 kartu dan minimal satu kartu harus tersedia. Kartu yang dihapus juga akan dihapus dari pilihan program pendaftar.</p>
       </div>
     </form>
   @endif
@@ -301,16 +310,116 @@
 @push('scripts')
 <script>
   const educationProgramList = document.getElementById('education-program-list');
-  document.getElementById('add-education-program')?.addEventListener('click', () => {
-    const row = document.createElement('div');
-    row.className = 'education-program-row flex items-center gap-3';
-    row.innerHTML = '<input name="programs[]" required maxlength="120" placeholder="Nama program edukasi" class="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl bg-natusi-ice border border-slate-200 text-sm outline-none focus:bg-white focus:border-natusi-royal"><button type="button" class="remove-education-program px-3 py-2.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold">Hapus</button>';
-    educationProgramList.appendChild(row);
+  const addEducationProgramButton = document.getElementById('add-education-program');
+  addEducationProgramButton?.addEventListener('click', () => {
+    if (!educationProgramList || educationProgramList.children.length >= 30) return;
+
+    const index = Number(educationProgramList.dataset.nextIndex || 0);
+    educationProgramList.dataset.nextIndex = String(index + 1);
+    const card = document.createElement('section');
+    card.className = 'education-program-row rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4';
+    card.innerHTML = `
+      <div class="flex items-center justify-between gap-3">
+        <span class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-natusi-royal">Kartu program</span>
+        <button type="button" class="remove-education-program px-3 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold">Hapus</button>
+      </div>
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div class="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <img alt="" data-existing-src="" class="education-card-image-preview hidden h-full w-full object-cover">
+          <span class="education-card-image-placeholder flex flex-col items-center gap-1 text-slate-400">
+            <i data-lucide="image-plus" class="h-6 w-6"></i>
+            <span class="text-[9px] font-bold uppercase tracking-wide">Pratinjau</span>
+          </span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <label class="block text-xs font-bold text-slate-700">Gambar kartu
+            <input type="file" name="programs[${index}][image]" accept="image/png,image/jpeg,image/webp" data-education-card-image class="mt-1.5 block w-full text-xs font-medium text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:font-bold file:text-natusi-royal hover:file:bg-blue-50">
+          </label>
+          <p class="mt-1 text-[10px] text-slate-500">JPG, PNG, atau WebP · Maksimal 3 MB</p>
+        </div>
+      </div>
+      <label class="block text-xs font-bold text-slate-700">Judul program
+        <input name="programs[${index}][title]" required maxlength="120" placeholder="Contoh: BOOTCAMP BRONZE" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-bold text-natusi-navy outline-none focus:border-natusi-royal focus:ring-2 focus:ring-blue-100">
+      </label>
+      <label class="block text-xs font-bold text-slate-700">Deskripsi
+        <textarea name="programs[${index}][description]" required maxlength="5000" rows="5" placeholder="Jelaskan isi dan manfaat program." class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 leading-relaxed outline-none focus:border-natusi-royal focus:ring-2 focus:ring-blue-100"></textarea>
+      </label>
+      <div class="space-y-3 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-blue-50/70 p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700"><i data-lucide="clipboard-list" class="h-4 w-4"></i></span>
+            <div><p class="text-xs font-extrabold text-natusi-navy">Link Pendaftaran</p><p class="mt-0.5 text-[10px] text-slate-500">Teks tombol tetap, atur tujuan tautannya di sini.</p></div>
+          </div>
+          <span data-registration-status class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-500">Nonaktif</span>
+        </div>
+        <label class="block text-xs font-bold text-slate-700">URL tujuan
+          <input type="text" name="programs[${index}][button_url]" data-registration-url maxlength="2048" placeholder="https://contoh.com/daftar atau #formulir" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-natusi-royal focus:ring-2 focus:ring-blue-100">
+        </label>
+        <p class="text-[10px] leading-relaxed text-slate-500">Kosongkan URL agar tombol tetap terlihat tetapi nonaktif. Tautan eksternal dan alamat internal (/halaman atau #bagian) didukung.</p>
+      </div>
+      <p class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">Tombol WhatsApp tetap tersedia pada landing page</p>`;
+    educationProgramList.appendChild(card);
+    if (educationProgramList.children.length >= 30) addEducationProgramButton.disabled = true;
+    lucide.createIcons();
   });
   educationProgramList?.addEventListener('click', (event) => {
-    if (event.target.closest('.remove-education-program')) {
-      event.target.closest('.education-program-row').remove();
+    const removeButton = event.target.closest('.remove-education-program');
+    if (removeButton) {
+      const row = removeButton.closest('.education-program-row');
+      const preview = row.querySelector('.education-card-image-preview');
+      if (preview.dataset.previewUrl) URL.revokeObjectURL(preview.dataset.previewUrl);
+      row.remove();
+      addEducationProgramButton.disabled = false;
     }
+  });
+  educationProgramList?.addEventListener('change', (event) => {
+    const row = event.target.closest('.education-program-row');
+    if (!row) return;
+
+    const imageInput = event.target.closest('[data-education-card-image]');
+    const preview = row.querySelector('.education-card-image-preview');
+    const placeholder = row.querySelector('.education-card-image-placeholder');
+    const removeImage = row.querySelector('[data-remove-education-card-image]');
+
+    if (imageInput) {
+      if (imageInput.files[0]) {
+        if (preview.dataset.previewUrl) URL.revokeObjectURL(preview.dataset.previewUrl);
+        preview.dataset.previewUrl = URL.createObjectURL(imageInput.files[0]);
+        preview.src = preview.dataset.previewUrl;
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        if (removeImage) removeImage.checked = false;
+      } else if (preview.dataset.existingSrc) {
+        preview.src = preview.dataset.existingSrc;
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        preview.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+    } else if (removeImage) {
+      if (removeImage.checked) {
+        row.querySelector('[data-education-card-image]').value = '';
+        preview.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      } else if (preview.dataset.existingSrc) {
+        preview.src = preview.dataset.existingSrc;
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      }
+    }
+  });
+  educationProgramList?.addEventListener('input', (event) => {
+    const urlInput = event.target.closest('[data-registration-url]');
+    if (!urlInput) return;
+
+    const status = urlInput.closest('.education-program-row').querySelector('[data-registration-status]');
+    const hasUrl = urlInput.value.trim() !== '';
+    status.textContent = hasUrl ? 'URL diisi' : 'Nonaktif';
+    status.classList.toggle('bg-emerald-100', hasUrl);
+    status.classList.toggle('text-emerald-700', hasUrl);
+    status.classList.toggle('bg-slate-100', !hasUrl);
+    status.classList.toggle('text-slate-500', !hasUrl);
   });
 </script>
 @if($errors->hasAny(['name', 'origin', 'program', 'batch', 'portfolio_url']))

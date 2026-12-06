@@ -5,11 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\EduApplicant;
-use App\Models\EduStep;
 use App\Support\EducationPrograms;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -18,7 +17,8 @@ class EducationController extends Controller
     public function index(Request $request): View
     {
         $subTab = $request->query('tab', 'applicants');
-        $subTab = in_array($subTab, ['applicants', 'curriculum', 'programs'], true) ? $subTab : 'applicants';
+        $subTab = in_array($subTab, ['applicants', 'cards', 'programs'], true) ? $subTab : 'applicants';
+        $subTab = $subTab === 'programs' ? 'cards' : $subTab;
         $statusFilter = $request->query('status', 'Semua');
         $statusFilter = in_array($statusFilter, ['Semua', 'Baru', 'Wawancara', 'Diterima', 'Ditolak'], true)
             ? $statusFilter
@@ -37,7 +37,7 @@ class EducationController extends Controller
             'total' => $allApplicants->count(),
         ];
 
-        $steps = EduStep::orderBy('step')->get();
+        $educationCards = EducationPrograms::cards();
         $educationPrograms = EducationPrograms::all();
 
         return view('admin.education.index', compact(
@@ -45,7 +45,7 @@ class EducationController extends Controller
             'statusFilter',
             'filteredApplicants',
             'stats',
-            'steps',
+            'educationCards',
             'educationPrograms'
         ));
     }
@@ -84,58 +84,115 @@ class EducationController extends Controller
         return back()->with('toast_success', "Status pendaftar \"{$applicant->name}\" diperbarui menjadi {$data['status']}.");
     }
 
-    public function updateSteps(Request $request): RedirectResponse
-    {
-        $stepIds = EduStep::orderBy('step')->pluck('id')->all();
-        $stepCount = count($stepIds);
-
-        if ($stepCount !== 4) {
-            return back()->withErrors([
-                'steps' => 'Kurikulum harus memiliki tepat 4 tahap sebelum dapat diperbarui.',
-            ]);
-        }
-
-        $data = $request->validate([
-            'steps' => ['required', 'array', "size:{$stepCount}"],
-            'steps.*.id' => ['required', 'integer', 'distinct', Rule::in($stepIds)],
-            'steps.*.title' => ['required', 'string', 'max:180'],
-            'steps.*.duration' => ['required', 'string', 'max:80'],
-            'steps.*.description' => ['required', 'string', 'max:5000'],
-        ]);
-
-        DB::transaction(function () use ($data) {
-            foreach ($data['steps'] as $stepData) {
-                EduStep::whereKey($stepData['id'])->update([
-                    'title' => $stepData['title'],
-                    'duration' => $stepData['duration'],
-                    'description' => $stepData['description'],
-                ]);
-            }
-        });
-
-        ActivityLog::record("Memperbarui {$stepCount} tahapan kurikulum program Edukasi", 'Edukasi');
-
-        return redirect()->route('admin.education.index', ['tab' => 'curriculum'])
-            ->with('toast_success', "Kurikulum {$stepCount} tahap berhasil disimpan.");
-    }
-
     public function updatePrograms(Request $request): RedirectResponse
     {
-        $data = $request->validate([
+        $programsInput = $request->input('programs');
+        $legacyFormat = is_array($programsInput)
+            && ($programsInput === [] || is_string(reset($programsInput)));
+
+        $rules = [
             'programs' => ['required', 'array', 'min:1', 'max:30'],
-            'programs.*' => ['required', 'string', 'max:120', 'distinct'],
-        ]);
-        $programs = array_values(array_map('trim', $data['programs']));
-        if (in_array('', $programs, true) || count(array_unique($programs)) !== count($programs)) {
+        ];
+        if ($legacyFormat) {
+            $rules['programs.*'] = ['required', 'string', 'max:120', 'distinct'];
+        } else {
+            $rules['programs.*.title'] = ['required', 'string', 'max:120'];
+            $rules['programs.*.description'] = ['required', 'string', 'max:5000'];
+            $rules['programs.*.image'] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'];
+            $rules['programs.*.remove_image'] = ['sometimes', 'boolean'];
+            $rules['programs.*.button_url'] = [
+                'nullable',
+                'string',
+                'max:2048',
+                function ($attribute, $value, $fail) {
+                    if ($value === null || $value === '') {
+                        return;
+                    }
+
+                    $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
+                    $isWebUrl = filter_var($value, FILTER_VALIDATE_URL)
+                        && in_array($scheme, ['http', 'https'], true);
+                    $isInternalUrl = (
+                        str_starts_with($value, '/')
+                        && ! str_starts_with($value, '//')
+                        && ! str_contains($value, '\\')
+                    ) || str_starts_with($value, '#');
+
+                    if (! $isWebUrl && ! $isInternalUrl) {
+                        $fail('URL harus berupa tautan HTTP/HTTPS atau alamat internal seperti /kontak atau #bagian.');
+                    }
+                },
+            ];
+        }
+
+        $data = $request->validate($rules);
+
+        $titles = $legacyFormat
+            ? array_map('trim', $data['programs'])
+            : array_map(fn (array $card) => trim($card['title']), $data['programs']);
+        if (in_array('', $titles, true) || count(array_unique($titles)) !== count($titles)) {
             return back()->withErrors([
-                'programs' => 'Nama program tidak boleh kosong atau duplikat.',
+                'programs' => 'Judul kartu tidak boleh kosong atau duplikat.',
             ])->withInput();
         }
 
-        EducationPrograms::replace($programs);
-        ActivityLog::record('Memperbarui daftar program edukasi', 'Edukasi');
+        $existingCards = EducationPrograms::cards();
+        $oldImagePaths = array_filter(array_column($existingCards, 'image_path'));
+        $storedImagePaths = [];
+        $cards = [];
 
-        return redirect()->route('admin.education.index', ['tab' => 'programs'])
-            ->with('toast_success', 'Daftar program edukasi berhasil diperbarui.');
+        foreach ($data['programs'] as $index => $program) {
+            if ($legacyFormat) {
+                $title = trim($program);
+                $existingCard = collect($existingCards)->firstWhere('title', $title);
+                $description = '';
+                $imagePath = $existingCard['image_path'] ?? null;
+                $buttonUrl = $existingCard['button_url'] ?? null;
+            } else {
+                $title = trim($program['title']);
+                $description = trim($program['description']);
+                $buttonUrl = filled(trim($program['button_url'] ?? ''))
+                    ? trim($program['button_url'])
+                    : null;
+                $existingCard = $existingCards[$index] ?? null;
+                $imagePath = $request->boolean("programs.{$index}.remove_image")
+                    ? null
+                    : ($existingCard['image_path'] ?? null);
+
+                if ($request->hasFile("programs.{$index}.image")) {
+                    $imagePath = $request->file("programs.{$index}.image")->store('education/programs', 'public');
+                    if (! $imagePath) {
+                        Storage::disk('public')->delete($storedImagePaths);
+
+                        return back()->withErrors([
+                            'programs' => 'Gambar kartu gagal disimpan. Silakan coba lagi.',
+                        ])->withInput();
+                    }
+                    $storedImagePaths[] = $imagePath;
+                }
+            }
+
+            $cards[] = [
+                'title' => $title,
+                'description' => $description,
+                'image_path' => $imagePath,
+                'button_url' => $buttonUrl,
+            ];
+        }
+
+        EducationPrograms::replace($cards);
+        $newImagePaths = array_filter(array_column($cards, 'image_path'));
+        $removedImagePaths = array_filter(
+            array_diff($oldImagePaths, $newImagePaths),
+            fn (string $path) => str_starts_with($path, 'education/programs/')
+        );
+        if ($removedImagePaths) {
+            Storage::disk('public')->delete($removedImagePaths);
+        }
+
+        ActivityLog::record('Memperbarui kartu program edukasi', 'Edukasi');
+
+        return redirect()->route('admin.education.index', ['tab' => 'cards'])
+            ->with('toast_success', 'Kartu program edukasi berhasil diperbarui.');
     }
 }

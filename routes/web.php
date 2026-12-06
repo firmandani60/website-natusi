@@ -99,7 +99,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/edukasi', [EducationController::class, 'index'])->name('education.index');
         Route::post('/edukasi/pendaftar', [EducationController::class, 'storeApplicant'])->name('education.applicants.store');
         Route::patch('/edukasi/pendaftar/{applicant}/status', [EducationController::class, 'updateApplicantStatus'])->name('education.applicants.status');
-        Route::put('/edukasi/kurikulum', [EducationController::class, 'updateSteps'])->name('education.steps.update');
         Route::put('/edukasi/program', [EducationController::class, 'updatePrograms'])->name('education.programs.update');
 
         // 8. Karier & Lowongan
